@@ -13,8 +13,7 @@ import { studySwitched } from './state.ts';
  * so its own audit call stays in its source.
  *
  * Reads that only show the old record stay for the parents (`/stats`, `/progress`, `/overview`,
- * `/decks`, the notes and prefs reads), and so do the two that write nothing (`POST /preview`, and
- * `/passage`). The new Remembrall's own routes live under `/study/*` and are never retired.
+ * `/decks`, the notes and prefs reads), as does `POST /preview`. Study routes stay active.
  */
 export const RETIRED_ROUTES: readonly string[] = [
   // the old queue and review, and the verse grade
@@ -44,11 +43,7 @@ export const RETIRED_ROUTES: readonly string[] = [
   'PATCH /notes/:id',
   'DELETE /notes/:id',
   'POST /bulk',
-  // the Illuminator's drafts and pictures
-  'POST /generate-set',
-  'PATCH /draft/:id',
-  'POST /draft/:id/approve',
-  'DELETE /draft/:id',
+  // Card illustrations
   'POST /illustrate',
 ];
 

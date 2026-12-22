@@ -36,7 +36,6 @@ import { Stats } from './screens/Stats.tsx';
 import { Admin } from './screens/Admin.tsx';
 import { RemembrallRouter } from './screens/remembrall/Router.tsx';
 import { oldRemembrallPath, remembrallDoor, switchedRemembrall } from './screens/remembrall/door.ts';
-import { Illuminator } from './screens/Illuminator.tsx';
 import { Map } from './screens/Map.tsx';
 import { Tasks } from './screens/Tasks.tsx';
 import { TasksKeeperArea } from './screens/TasksKeeper.tsx';
@@ -89,8 +88,7 @@ export function navHrefIsActive(href: string, path: string): boolean {
     (href === '/family' && path.startsWith('/family/')) ||
     (href === '/remembrall' &&
       (path.startsWith('/decks/') ||
-        path.startsWith('/remembrall/') ||
-        path === '/illuminator')) ||
+        path.startsWith('/remembrall/'))) ||
     (['/calendar', '/tasks', '/wall-settings'].includes(href) && path.startsWith(`${href}/`))
   );
 }
@@ -319,13 +317,6 @@ export function App() {
   }, [me, path]);
 
   useEffect(() => {
-    if (path !== '/illuminator' || !me || me.role === 'admin') return;
-    window.history.replaceState({}, '', '/');
-    restamp();
-    setPath('/');
-  }, [me, path]);
-
-  useEffect(() => {
     const to = me ? remembrallDoor(path, window.location.search, me)?.replace : null;
     if (!to) return;
     window.history.replaceState({}, '', to);
@@ -450,8 +441,6 @@ export function App() {
       <DeckBrowser slug={deckSlug} me={me} go={go} />
     ) : path === '/remembrall' ? (
       <Shelf go={go} me={me} />
-    ) : path === '/illuminator' && me.role === 'admin' ? (
-      <Illuminator go={go} />
     ) : path === '/admin' && me.role === 'admin' ? (
       <Admin remembrall={me.remembrall} />
     ) : null);

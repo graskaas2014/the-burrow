@@ -9,7 +9,6 @@ const files: Record<string, string | undefined> = {
 const functions: Record<string, Record<string, string>> = {
   'server/modules/scriptorium/index.ts': {
     exportScriptorium: 'export/restore/migration: durable learning state',
-    learnersFor: "Keeper-only route: the Illuminator's learner list is served only by its admin draft routes",
     familyProgress: 'filtered by helper: SQL role clause, then namePeople names the roster for the viewer',
     'GET /ladder': 'already filters guests: family roster SQL role clause',
   },

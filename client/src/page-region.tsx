@@ -430,7 +430,6 @@ function leftStillPage(visit: Visit): boolean {
 /** Paths that never take page motion, leaving or entering (ISC-57): a review session and every wall page. */
 export function motionExcludedPath(path: string): boolean {
   return path === '/review'
-    || path === '/prayer/today'
     || path === '/videos'
     || path.startsWith('/panel');
 }

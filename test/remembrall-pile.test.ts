@@ -65,7 +65,7 @@ describe('ISC-55 · a pasted verse produces a whole-verse card, a reversed card 
   });
 
   test('a reversed card asks "What verse is this?" over part of the verse, the reference on the back', () => {
-    const v = map.verses.find((x) => x.reference === 'Psalm 27:1')!;
+    const v = map.verses.find((x) => x.reference === 'The river')!;
     const built = buildPile(v.reference, v.text);
     const faces = pileFaces(built.reference, built.text, built.pile);
     const reversed = built.pile.flatMap((item, i) => (item.pile === 'reversed' ? [{ item, face: faces[i]![0]! }] : []));
@@ -76,8 +76,8 @@ describe('ISC-55 · a pasted verse produces a whole-verse card, a reversed card 
       expect(face.back.endsWith(`\n${v.reference}`)).toBe(true);
     }
     expect(reversed.map((r) => spanText(built.text, r.item.shows))).toEqual([
-      'The LORD is my light and my salvation; whom shall I fear',
-      'the LORD is the strength of my life; of whom shall I be afraid',
+      'A silver river turns and bends, past willow trees and garden ends',
+      'It slips beneath the wooden bridge and winds along the rocky ridge',
     ]);
   });
 

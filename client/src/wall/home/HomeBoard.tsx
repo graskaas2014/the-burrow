@@ -72,7 +72,7 @@ export function HomeBoard({
       <TasksCard board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} />
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       <PhotoCard block={blocks?.pensieve} index={turn} onOpen={onMemories} />
-      <VerseCard verse={blocks?.scriptorium?.verse} bread={blocks?.devotions} />
+      <VerseCard verse={blocks?.scriptorium?.verse} />
       <Dock onDoor={onDoor} pat={pat} />
     </div>
     </WallPlacesShown.Provider>

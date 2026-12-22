@@ -3,7 +3,6 @@ import {
   api,
   isRefusal,
   type CalendarDayView,
-  type DevotionFace,
   type FamilyPerson,
   type HomeWidgets,
   type PensieveWidget,
@@ -62,7 +61,7 @@ export function Home({ me, go }: Props) {
   const young = isYoungReader({ role: me.role, birthday: mine?.birthday }, now);
   const birthday = birthdayLine(people, me.id, now);
   const plan = widgets
-    ? planDay({ role: me.role, userId: me.id, widgets, bread: null, school: undefined, now })
+    ? planDay({ role: me.role, userId: me.id, widgets, school: undefined, now })
     : null;
 
   return (
@@ -307,32 +306,5 @@ function HeldValue({ id, className, failed }: { id: string; className: string; f
     <span className={className} aria-busy={failed ? undefined : 'true'} style={{ minHeight: footprint(id) }}>
       {failed ? NOT_SURE : null}
     </span>
-  );
-}
-
-/** A face each; a seal AND the word "read" on whoever has read today. No numbers. */
-export function HomeReadTogether({ faces }: { faces: DevotionFace[] | null }) {
-  if (!faces || faces.length === 0) return null;
-  return (
-    <section className="home-section" aria-labelledby="home-read">
-      <SectionHead id="home-read" title="Read together today" />
-      <div className="home-sheet">
-        <ul className="home-faces">
-          {faces.map((face) => (
-            <li className={`home-face${face.read ? ' is-read' : ''}`} key={face.id}>
-              <span className="home-av" aria-hidden="true">
-                {face.name.slice(0, 1).toLocaleUpperCase()}
-                {face.read ? <Seal /> : null}
-              </span>
-              <span className="home-face-name">{face.name}</span>
-              <span className="home-face-state">
-                {face.read ? 'read' : <span className="home-vh">not yet</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="home-faces-cap"><Seal /> a seal means read today’s reading</p>
-      </div>
-    </section>
   );
 }

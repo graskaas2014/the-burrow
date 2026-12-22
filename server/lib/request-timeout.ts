@@ -35,9 +35,6 @@ export function requestTimeoutSeconds(method: string, pathname: string, listener
   if ((method === 'PATCH' || method === 'DELETE') && matchPath('/api/panel/m/calendar/wall/events/:id', pathname)) return 35;
   // Pat's voice add is the wall's add, and its Undo the wall's removal (H3).
   if (method === 'POST' && (pathname === '/api/m/calendar/events/voice' || matchPath('/api/panel/m/calendar/wall/events/:id/undo', pathname))) return 35;
-  if (method === 'POST' && pathname === '/api/m/devotions/narration/today') {
-    return Math.ceil(TTS_PROVIDER_TIMEOUT_MS / 1000) + 15;
-  }
   if (method === 'POST') {
     for(const prefix of ['/api/m/tasks','/api/panel/m/tasks']) {
       if(pathname.startsWith(prefix) && matchPath('/tasks/:id/narration',pathname.slice(prefix.length))) return Math.ceil(TTS_PROVIDER_TIMEOUT_MS/1000)+15;

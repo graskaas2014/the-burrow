@@ -14,7 +14,6 @@ import {
   addMember,
   ensureStates,
   gradeCard,
-  type IlluminatorDraftPayload,
 } from '../server/modules/scriptorium/index.ts';
 import { Rating } from '../server/modules/scriptorium/scheduler.ts';
 import { seed, userId } from '../server/seed.ts';
@@ -186,31 +185,6 @@ describe('guest exclusion from every family-facing surface', () => {
     ).due;
     expect(withGuestPile.slice(0, 10)).toBe(familyOnlyDue.slice(0, 10));
 
-    const originalKeys = {
-      BURROW_GEMINI_KEY: process.env.BURROW_GEMINI_KEY,
-      BURROW_OPENAI_KEY: process.env.BURROW_OPENAI_KEY,
-      BURROW_ANTHROPIC_KEY: process.env.BURROW_ANTHROPIC_KEY,
-    };
-    delete process.env.BURROW_GEMINI_KEY;
-    delete process.env.BURROW_OPENAI_KEY;
-    delete process.env.BURROW_ANTHROPIC_KEY;
-    let draftResponse: Response;
-    try {
-      draftResponse = await app.fetch(request('/api/m/scriptorium/generate-set', {
-        method: 'POST',
-        cookie: keeper,
-        body: { ref: 'Philippians 4:6-7' },
-      }));
-    } finally {
-      for (const [key, value] of Object.entries(originalKeys)) {
-        if (value === undefined) delete process.env[key];
-        else process.env[key] = value;
-      }
-    }
-    expect(draftResponse.status).toBe(200);
-    const draft = await json<{ payload: IlluminatorDraftPayload }>(draftResponse);
-    expect(draft.payload.learners.length).toBeGreaterThan(0);
-
     const peopleResponse = await app.fetch(request('/api/people', { cookie: keeper }));
     expect(peopleResponse.status).toBe(200);
     const people = await json<{ id: string; slug: string }[]>(peopleResponse);
@@ -240,7 +214,6 @@ describe('guest exclusion from every family-facing surface', () => {
       owlPayload.owls,
       progress,
       ladder.ladder,
-      draft.payload.learners,
       people,
       panel,
       perch,

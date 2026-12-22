@@ -12,8 +12,8 @@ import './tick.css';
 
 /** The ids of the tick inventory (tools/ticks.ts INVENTORY), the corpus ISC-59 to ISC-63 and ISC-60's Decisions check
  *  read, for every type a TickGuard serves (§11.2). Same words, so Decisions, the probe and the code name one thing. */
-export type TickType = 'task' | 'task-upnext' | 'habit' | 'task-step' | 'wall-task' | 'grocery' | 'prayer-request'
-  | 'prayer-book' | 'prayer-gc' | 'training-meal' | 'training-movement' | 'margin-react' | 'shelf-study';
+export type TickType = 'task' | 'task-upnext' | 'habit' | 'task-step' | 'wall-task' | 'grocery'
+  | 'training-meal' | 'training-movement' | 'margin-react' | 'shelf-study';
 
 /** The types that paint before the server answers (ISC-61, ISC-62). ISA Decisions 2026-11-13 07:50 names grocery: it
  *  already shows checked before the answer on today's app. The study pill joins it (the fix5 ruling, run Decisions): it

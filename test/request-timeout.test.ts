@@ -2,10 +2,8 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { requestTimeoutSeconds, TTS_PROVIDER_TIMEOUT_MS } from '../server/lib/request-timeout.ts';
 
-// Found live on 2026-09-30: the first Play of Proverbs 31 took longer than Bun's 10 second
-// quiet-request limit, so the family's phone got an empty reply for a clip that was still made.
 test('making Dad\'s voice may stay quiet for longer than the provider is allowed to take', () => {
-  const seconds = requestTimeoutSeconds('POST', '/api/m/devotions/narration/today');
+  const seconds = requestTimeoutSeconds('POST', '/api/m/tasks/tasks/1/narration');
   expect(seconds).not.toBeNull();
   expect(seconds! * 1000).toBeGreaterThan(TTS_PROVIDER_TIMEOUT_MS);
   // Bun.serve accepts at most 255 seconds.

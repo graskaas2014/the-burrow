@@ -547,7 +547,7 @@ describe('upload hold', () => {
 });
 
 describe('restamp', () => {
-  const REDIRECTS = ['/admin', '/illuminator', '/calendar/keeper'];
+  const REDIRECTS = ['/admin', '/calendar/keeper'];
 
   test('after each of the redirects and HomeDoor\'s land, the entry keeps its token and index', () => {
     for (const door of [...REDIRECTS, '/a-door-nobody-may-open']) {
@@ -565,7 +565,7 @@ describe('restamp', () => {
   test('App.tsx: restamp() follows each pinned replaceState and HomeDoor\'s land; no pushState left in App', () => {
     const app = readFileSync(join(ROOT, 'client/src/App.tsx'), 'utf8');
     const wipes = [...app.matchAll(/window\.history\.replaceState\(\{\}, '', '\/'\);\n(\s*)(\S[^\n]*)/g)];
-    expect(wipes.length).toBe(3);
+    expect(wipes.length).toBe(2);
     for (const wipe of wipes) expect(wipe[2]).toBe('restamp();');
     expect(app).toContain("if (path !== '/') landRef.current();\n    restamp();");
     expect(app).toContain("<HomeDoor path={path} land={() => { window.history.replaceState({}, '', '/'); setPath('/'); }}>");

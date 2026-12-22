@@ -879,7 +879,6 @@ const AGGREGATES: readonly string[] = [
 
 /** §4.1 rule 3, by module word. A row is added only with a write-effect matrix row or an inventory pair as proof. */
 const ALSO: Readonly<Record<string, readonly string[]>> = {
-  margins: ['/api/m/devotions/'],
   map: ['/api/m/music/'],
   music: ['/api/m/map/'],
   scriptorium: ['/api/admin/illuminator'],

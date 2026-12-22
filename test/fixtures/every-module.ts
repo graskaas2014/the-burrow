@@ -6,7 +6,7 @@ import { classifyMedia } from '../../server/media.ts';
 import { feedOwl, preenOwl } from '../../server/modules/owlery/care.ts';
 import { claimOwl, sendLetter } from '../../server/modules/owlery/index.ts';
 import { addMember, saveNote, upsertDeck } from '../../server/modules/scriptorium/index.ts';
-import { resolvePassage } from '../../server/modules/scriptorium/esv.ts';
+import { resolvePassage } from '../../server/modules/scriptorium/passage.ts';
 import { generateVerseNote } from '../../server/modules/scriptorium/generate.ts';
 import { forgetGuidedPassage } from '../../server/modules/scriptorium/guided/lifecycle.ts';
 import { guidedAnswer, guidedStart } from '../../server/modules/scriptorium/guided/store.ts';
@@ -115,8 +115,8 @@ function populateScriptorium(db: DB, picture: string, plate: string): void {
 
   setPrefs(db, sam(), { desired_retention: 0.88 });
 
-  const passage = resolvePassage('Psalm 23:1');
-  if (passage.kind !== 'ok') throw new Error('the starter corpus has no Psalm 23:1');
+  const passage = resolvePassage('Rain', 'Rain falls on the garden.');
+  if (passage.kind !== 'ok') throw new Error('invalid example');
   const payload = {
     version: 1,
     passage: { canonical: passage.canonical, verses: passage.verses },

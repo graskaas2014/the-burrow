@@ -1,14 +1,10 @@
 import type {
   CopyworkWidget,
-  DevotionFace,
-  DevotionToday,
-  DevotionsWidget,
   GringottsWidget,
   GroceryWidget,
   HomeWidgets,
   OwleryWidget,
   Person,
-  PrayerWidget,
   SchoolState,
   SchoolWidget,
   ScriptoriumWidget, AnkiWidget, StudyWidget,
@@ -25,7 +21,7 @@ import type { IconName } from './icons.tsx';
  * "nothing today", no "0 candles burn", no tile that exists to be empty.
  *
  * Nothing here invents data. Every line is built from a payload the server
- * already sends: the `/api/home` widgets, today's reading faces, and her own
+ * already sends: the `/api/home` widgets and her own
  * School state.
  */
 
@@ -33,8 +29,8 @@ export type Slot = 'morning' | 'any' | 'evening';
 
 export type HomeItem = {
   /** Stable: one per module line, used as the React key and by the tests. */
-  key: 'bread' | 'letters' | 'verses' | 'copywork' | 'school' | 'prayer'
-    | 'keeper-bread' | 'keeper-school' | 'keeper-grocery' | 'keeper-telly' | 'keeper-gringotts' | 'keeper-wall';
+  key: 'letters' | 'verses' | 'copywork' | 'school'
+    | 'keeper-school' | 'keeper-grocery' | 'keeper-telly' | 'keeper-gringotts' | 'keeper-wall';
   icon: IconName;
   title: string;
   meta: string;
@@ -68,8 +64,6 @@ export type DayInput = {
   role: Person['role'];
   userId: string;
   widgets: HomeWidgets;
-  /** Today's reading, for who else has read it. */
-  bread?: DevotionToday | null;
   /**
    * Her School state. `undefined` is "still asking", and the School line waits
    * rather than claim a narration is owed that may already be done.
@@ -82,8 +76,7 @@ type Line = { pending?: HomeItem; done?: HomeItem };
 
 /** Morning before anything, anything before evening. */
 const SLOT_ORDER: Record<Slot, number> = { morning: 0, any: 1, evening: 2 };
-/** Within a slot: the reading first, then letters, verses, copywork, School, prayer. */
-const TASK_ORDER: HomeItem['key'][] = ['bread', 'letters', 'verses', 'copywork', 'school', 'prayer'];
+const TASK_ORDER: HomeItem['key'][] = ['letters', 'verses', 'copywork', 'school'];
 
 function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
@@ -111,27 +104,6 @@ function sameLocalDay(iso: string, now: Date): boolean {
 }
 
 // ── the lines, one per module ──────────────────────────────────────────────
-
-function breadLine(widget: DevotionsWidget | undefined, bread: DevotionToday | null | undefined, userId: string): Line {
-  // No plan, a plan that has run out, or one that starts tomorrow: there is no
-  // reading today, so the reading has no line.
-  if (!widget || widget.plan === null || widget.finished || widget.starts_tomorrow) return {};
-  const item: HomeItem = {
-    key: 'bread',
-    icon: 'book',
-    title: widget.display ? `Read ${widget.display}` : "Today's reading",
-    meta: `${widget.plan} · day ${widget.day} of ${widget.of}`,
-    href: '/bread',
-    slot: 'morning',
-    cta: 'Begin reading',
-  };
-  if (widget.read) return { done: item };
-  const others = (bread?.faces ?? []).filter((face) => face.read && face.id !== userId);
-  if (others.length > 0) {
-    item.note = `${joinWords(others.map((face) => face.name))} ${others.length === 1 ? 'has' : 'have'} read it today.`;
-  }
-  return { pending: item };
-}
 
 function lettersLine(widget: OwleryWidget | undefined): Line {
   // Reading is private: the Owlery never says a letter was opened, so a letter
@@ -257,23 +229,6 @@ function schoolLine(widget: SchoolWidget | null | undefined, state: SchoolState 
   return { done: { ...item, meta: book ?? latest.declared_reading ?? 'A narration' } };
 }
 
-function prayerLine(widget: PrayerWidget | undefined): Line {
-  if (!widget || (widget.carrying <= 0 && !widget.today.dealt && widget.today.cards === 0)) return {};
-  const item: HomeItem = {
-    key: 'prayer',
-    icon: 'candle',
-    title: 'Pray today',
-    meta: `${widget.today.left ?? widget.today.cards - widget.today.prayed} left · about five minutes`,
-    href: '/prayer/today',
-    slot: 'any',
-    cta: 'Open today’s cards',
-  };
-  return widget.today.dealt && widget.today.done
-    ? { done: { ...item, meta: 'Today’s prayers are done.' } }
-    : { pending: item };
-}
-
-
 // ── for the Keepers ─────────────────────────────────────────────────────────
 
 function keeperLines(
@@ -283,19 +238,6 @@ function keeperLines(
 ): HomeItem[] {
   if (role !== 'admin') return [];
   const out: HomeItem[] = [];
-  const bread: DevotionsWidget | undefined = widgets.devotions;
-  // An empty table is a Keeper's job, so only a Keeper is told about it.
-  if (bread && bread.plan === null) {
-    out.push({
-      key: 'keeper-bread',
-      icon: 'book',
-      title: 'The Daily Bread',
-      meta: 'Nothing is on the table · set a plan out',
-      href: '/admin#bread',
-      slot: 'any',
-      cta: 'Set a plan out',
-    });
-  }
   const school: SchoolWidget | null | undefined = widgets.school;
   const grade = school?.admin ? school.latest_grade : null;
   if (grade && sameLocalDay(grade.graded_at, now)) {
@@ -392,12 +334,10 @@ function byDay(a: HomeItem, b: HomeItem): number {
 export function planDay(input: DayInput): DayPlan {
   const { widgets } = input;
   const lines: Line[] = [
-    breadLine(widgets.devotions, input.bread, input.userId),
     lettersLine(widgets.owlery),
     versesLine(widgets.scriptorium),
     copyworkLine(widgets.copywork),
     schoolLine(widgets.school, input.school, input.now),
-    prayerLine(widgets.prayer),
   ];
   const pending = lines.flatMap((line) => (line.pending ? [line.pending] : [])).sort(byDay);
   const done = lines.flatMap((line) => (line.done ? [line.done] : [])).sort(byDay);
@@ -413,29 +353,17 @@ export function planDay(input: DayInput): DayPlan {
 
 /** How each finished line is named in the all-done sentence, and whether it takes "are". */
 const DONE_WORDS: Partial<Record<HomeItem['key'], { words: string; plural: boolean }>> = {
-  bread: { words: 'your reading', plural: false },
   verses: { words: 'your verses', plural: true },
   school: { words: 'your narration', plural: false },
-  prayer: { words: 'today’s prayers', plural: true },
 };
 
-/** "Your reading and your verses are done." */
+/** "Your narration and your verses are done." */
 export function doneLine(done: readonly HomeItem[]): string {
   if (done.length === 0) return '';
   const named = done.map((item) => DONE_WORDS[item.key] ?? { words: item.title.toLocaleLowerCase(), plural: false });
   const plural = named.length > 1 || named[0]!.plural;
   const sentence = `${joinWords(named.map((n) => n.words))} ${plural ? 'are' : 'is'} done.`;
   return sentence[0]!.toLocaleUpperCase() + sentence.slice(1);
-}
-
-/**
- * The faces under "Read together today", or null when there is no reading to
- * have read: no plan on the table, a plan that has run out, one that starts
- * tomorrow.
- */
-export function readTogether(bread: DevotionToday | null | undefined): DevotionFace[] | null {
-  if (!bread || bread.plan === null || !('refs' in bread)) return null;
-  return bread.faces;
 }
 
 // ── who is reading ──────────────────────────────────────────────────────────

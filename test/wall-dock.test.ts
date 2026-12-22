@@ -240,7 +240,6 @@ const PANEL = {
   blocks: {
     calendar: { date: '2026-11-21', events: [], pill: { kind: 'free', label: 'Dad', until: null, until_label: null, text: 'Dad is free' }, synced_at: '2026-11-21T15:58:00.000Z', stale: false, feeds: [{ id: 'work', label: 'Dad · work', person: null, state: 'connected', account_email: null, last_synced_at: '2026-11-21T15:58:00.000Z', last_error: null, stale: false }] },
     pensieve: { status: 'ok', asOf: '2026-11-21T06:00:00.000Z', slides: [{ year: 2018, ago: '8 years ago', people: ['Reeds'], place: null, src: '/api/panel/m/pensieve/asset/sample-1/preview' }] },
-    devotions: { plan: 'Gospel of John', day: 3, of: 21, display: 'John 3', question: 'Who came by night?', faces: [{ id: 'u-nora', name: 'Nora', glyph: '🦊', read: true }], paused: false },
     grocery: { needs: 2 },
     owlery: { flights: [{ to: 'Leo' }], broadcasts: [] },
     copywork: { assignments: [{ id: 'c1', user_id: 'u-eli', name: 'Eli', glyph: '🐢', reps_done: 1, reps_assigned: 3 }] },
@@ -288,12 +287,12 @@ describe('ISC-29 and ISC-30 each door opens a full-stage view with one Home cont
 });
 
 describe('ISC-33 THE DAY opens today\'s calendar with the Pensieve\'s photos and the house list', () => {
-  test('day: calendar with its who-is-home line, photos, bread, groceries, post, copywork, stickers', () => {
+  test('day: calendar with its who-is-home line, photos, groceries, post, copywork, stickers', () => {
     const html = render('day');
     expect(html).toContain('class="cal-panel"');
     expect(html).toContain('Dad is free');
     expect(html).toContain('class="pv-panel"');
-    expect(html).toContain('class="bread-panel"');
+    expect(html).not.toContain('class="bread-panel"');
     expect(html).toContain('Groceries · 2 needed');
     expect(html).toContain('An owl is winging its way to Leo');
     expect(html).toContain('The Quill');
@@ -374,7 +373,7 @@ describe('ISC-21 a ring tapped on the home board opens her list behind her PIN',
 
 describe('ISC-13 each block behind a door is on that door', () => {
   const marks: Record<string, string> = {
-    calendar: 'class="cal-panel"', pensieve: 'class="pv-panel"', devotions: 'class="bread-panel"', grocery: 'panel-groceries',
+    calendar: 'class="cal-panel"', pensieve: 'class="pv-panel"', grocery: 'panel-groceries',
     owlery: 'ow-panel-post', copywork: 'quill-panel', christmas: 'data-christmas-wall', tasks: 'aria-label="Tasks board"',
     scriptorium: 'wall-remembrall', typing: 'typing', telly: 'telly-panel', map: 'map-panel-full',
   };

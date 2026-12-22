@@ -2,7 +2,6 @@ import type { RefObject } from 'react';
 import {
   type TellyPanelBlock,
   type CopyworkPanelAssignment,
-  type DevotionsPanelBlock,
   type GroceryPanelBlock,
   type GroceryPanelState,
 } from '../api.ts';
@@ -52,17 +51,6 @@ export function QuillPanelRows({
           </span>
         </div>
       ))}
-    </section>
-  );
-}
-
-export function BreadPanelSection({ bread }: { bread: DevotionsPanelBlock | null }) {
-  if (!bread) return null;
-  return (
-    <section className="bread-panel" aria-label="Today's bread">
-      <p className="label">Today&apos;s bread · {bread.plan}</p>
-      <p className="bread-panel-line">{bread.display}</p>
-      <p className="bread-panel-day">day {bread.day} of {bread.of}</p>
     </section>
   );
 }

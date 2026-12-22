@@ -33,11 +33,11 @@ export type PanelReader = {
 };
 
 /**
- * The blocks that hold one house day: its events, its task board, its reading
- * and who has read it, and its Pensieve photos (taken on this date in earlier
+ * The blocks that hold one house day: its events, its task board,
+ * and its Pensieve photos (taken on this date in earlier
  * years, captioned "On this day").
  */
-export const DAY_BLOCKS = ['calendar', 'tasks', 'devotions', 'pensieve'] as const;
+export const DAY_BLOCKS = ['calendar', 'tasks', 'pensieve'] as const;
 
 type Blocks = WallPanel['blocks'];
 /**

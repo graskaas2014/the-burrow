@@ -205,25 +205,13 @@ export function DeckBrowser({
   }
 
   return (
-    <div className="touch scripture-page db-page">
+    <div className="touch memory-page db-page">
       <Masthead title={deck?.name ?? 'Deck'} sub={cards ? `${plural(cards.length, 'card')}${answered ? ' found' : ''}` : undefined} />
 
       <div className="pad stack">
         <button className="back" onClick={() => back('/remembrall', go)}>Back to the shelf</button>
         <div className="db-actions">
           <button className="cta" onClick={() => openEditor(NEW_CARD)}>＋ Add a card</button>
-          {me.role === 'admin' ? (
-            <a
-              className="cta quiet"
-              href="/illuminator"
-              onClick={(event) => {
-                event.preventDefault();
-                go('/illuminator');
-              }}
-            >
-              ✦ The Illuminator
-            </a>
-          ) : null}
         </div>
 
         <input

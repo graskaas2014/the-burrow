@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openDb } from '../server/db.ts';
 import { allMigrations } from '../server/modules/index.ts';
-import { resolvePassage } from '../server/modules/scriptorium/esv.ts';
 import {
   FAMILY,
   PASSPHRASE_WORDS,
@@ -22,7 +21,7 @@ import { resetFamily } from '../tools/reset-family.ts';
 const ROOT = join(import.meta.dir, '..');
 
 describe('ISC-7, ISC-46, ISC-49 seed starter, pronouns, family.local.json, and safe reset-family', () => {
-  test('data/esv.json is absent and seed() populates family, pronouns, public-domain verses, and catechism', () => {
+  test('data/esv.json is absent and seed() populates family, pronouns, poems and a quiz', () => {
     expect(existsSync(join(ROOT, 'data/esv.json'))).toBe(false);
 
     const tmp = mkdtempSync(join(tmpdir(), 'burrow-seed-starter-'));
@@ -33,7 +32,7 @@ describe('ISC-7, ISC-46, ISC-49 seed starter, pronouns, family.local.json, and s
       const cardCount = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM cards').get()!.n;
       expect(userCount).toBe(FAMILY.length);
       expect(counts.verses).toBeGreaterThanOrEqual(12);
-      expect(counts.catechism).toBeGreaterThanOrEqual(5);
+      expect(counts.questions).toBeGreaterThanOrEqual(5);
       expect(cardCount).toBeGreaterThan(50);
 
       // ISC-46: pronouns seeded from data/family.json
@@ -49,12 +48,6 @@ describe('ISC-7, ISC-46, ISC-49 seed starter, pronouns, family.local.json, and s
         { slug: 'nora', pronoun: 'her' },
       ]);
 
-      const passage = resolvePassage('Psalm 23:1');
-      expect(passage.kind).toBe('ok');
-      if (passage.kind === 'ok') {
-        expect(passage.canonical).toBe('Psalm 23:1');
-        expect(passage.verses[0]?.text).toContain('The LORD is my shepherd');
-      }
     } finally {
       db.close();
       rmSync(tmp, { recursive: true, force: true });

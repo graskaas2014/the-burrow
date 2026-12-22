@@ -10,7 +10,7 @@ import {
   type LadderReviewState,
 } from '../server/modules/scriptorium/ladder.ts';
 import { templatesFor } from '../server/modules/scriptorium/content.ts';
-import { resolvePassage } from '../server/modules/scriptorium/esv.ts';
+import { resolvePassage } from '../server/modules/scriptorium/passage.ts';
 
 const VERSE: LadderNote = {
   id: 'note_psalm_23',
@@ -122,30 +122,8 @@ describe('ladder bands', () => {
     expect(bandOf({ template: 'cloze:2' }, boundary)).toBe(2);
   });
 
-  test('a multi-verse rung is measured against its containing verse', () => {
-    const passage = resolvePassage('Philippians 4:6-7');
-    if (passage.kind === 'error') throw new Error(passage.message);
-    const verseWords = passage.verses[0]!.text.split(/\s+/).filter(Boolean);
-    const passageText = passage.verses.map((verse) => verse.text).join(' ');
-    const passageWords = passageText.split(/\s+/).filter(Boolean);
-    const hiddenCount = Math.floor(verseWords.length / 3) + 1;
-    const masks = [Array.from({ length: hiddenCount }, (_, index) => index)];
-    const multiVerse = note({
-      reference: passage.canonical,
-      text: passageText,
-      masks: JSON.stringify(masks),
-    });
-
-    expect(hiddenCount / passageWords.length).toBeLessThanOrEqual(1 / 3);
-    expect(hiddenCount / verseWords.length).toBeGreaterThan(1 / 3);
-    expect(hiddenFraction({ template: 'cloze:1' }, multiVerse)).toBe(
-      hiddenCount / verseWords.length,
-    );
-    expect(bandOf({ template: 'cloze:1' }, multiVerse)).toBe(2);
-  });
-
   test('a non-exact passage falls back deterministically to its whole-note denominator', () => {
-    const passage = resolvePassage('Philippians 4:6-7');
+    const passage = resolvePassage('Rain', 'Rain falls on the garden.');
     if (passage.kind === 'error') throw new Error(passage.message);
     const exactText = passage.verses.map((verse) => verse.text).join(' ');
     const nonExactText = `${exactText} editorial words`;
@@ -240,13 +218,13 @@ describe('ladder bands', () => {
 });
 
 describe('passage identity', () => {
-  test('canonical aliases share a passage within a deck but not across decks', () => {
-    const full = note({ reference: 'Psalm 23' });
-    const alias = note({ id: 'note_alias', reference: 'Ps 23:1-6' });
+  test('Normalized titles share a passage within a deck but not across decks', () => {
+    const full = note({ reference: 'The River' });
+    const alias = note({ id: 'note_alias', reference: 'the   river' });
     const otherDeck = note({
       id: 'note_other_deck',
       deck_id: 'deck_other',
-      reference: 'Ps 23:1-6',
+      reference: 'the   river',
     });
 
     expect(passageKey(alias)).toBe(passageKey(full));

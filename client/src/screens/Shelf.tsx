@@ -138,7 +138,7 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
   const rest = decks?.filter((d) => !d.studying) ?? [];
 
   return (
-    <div className="touch scripture-page">
+    <div className="touch memory-page">
       <Masthead title="The Remembrall" sub="every deck in the house" />
 
       <div className="pad stack">

@@ -51,8 +51,6 @@ export type ActivityPerson = {
   glyph: string;
   weeks: ActivityWeek[];
   totals: Omit<ActivityWeek, 'start'>;
-  /** Prayer has a scalar tally and deliberately has no historical dates. */
-  prayer_all_time: number;
 };
 
 export type ActivityOverview = {
@@ -130,7 +128,6 @@ export function activityOverview(
     glyph: user.glyph,
     weeks: week_starts.map((start) => ({ start, ...EMPTY_COUNTS })),
     totals: { ...EMPTY_COUNTS },
-    prayer_all_time: 0,
   }));
   const byUser = new Map(people.map((person) => [person.user_id, person]));
 

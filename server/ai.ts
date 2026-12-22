@@ -6,7 +6,7 @@ import { classifyMedia } from './media.ts';
 import { dayKey } from './modules/scriptorium/day.ts';
 
 export const HOUSE_STYLE =
-  'A warm illuminated-storybook illustration, like a plate from a hand-painted family Bible: soft golden light, parchment warmth, gentle jewel tones, painterly texture. No text, letters, or writing anywhere in the image. Subject: ';
+  'A warm illuminated-storybook illustration, like a plate from a hand-painted picture book: soft golden light, parchment warmth, gentle jewel tones, painterly texture. No text, letters, or writing anywhere in the image. Subject: ';
 
 export const Q_SCHEMA = {
   type: 'object',

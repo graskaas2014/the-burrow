@@ -1,5 +1,5 @@
 import type { NoteRow } from './content.ts';
-import { passageIdentity, resolvePassage } from './esv.ts';
+import { passageIdentity } from './passage.ts';
 import type { ReviewStateRow } from './scheduler.ts';
 
 export type LadderBand = 1 | 2 | 3;
@@ -52,34 +52,6 @@ function clozeOrdinal(template: string): number | null {
   return Number.isSafeInteger(ordinal) ? ordinal : null;
 }
 
-function containingVerseWordCount(
-  note: Pick<LadderNote, 'reference' | 'text'>,
-  hiddenIndices: ReadonlySet<number>,
-  fallback: number,
-): number {
-  if (!note.reference || hiddenIndices.size === 0) return fallback;
-  const passage = resolvePassage(note.reference);
-  if (passage.kind === 'error') return fallback;
-  if (passage.verses.map((verse) => verse.text).join(' ') !== note.text) {
-    return fallback;
-  }
-
-  let offset = 0;
-  let containingVerse: number | null = null;
-  for (const verse of passage.verses) {
-    const wordCount = verse.text.match(/\S+/g)?.length ?? 0;
-    const belongsHere = [...hiddenIndices].some(
-      (index) => index >= offset && index < offset + wordCount,
-    );
-    if (belongsHere) {
-      if (containingVerse !== null) return fallback;
-      containingVerse = wordCount;
-    }
-    offset += wordCount;
-  }
-  return containingVerse ?? fallback;
-}
-
 export function hiddenFraction(
   card: Pick<LadderCard, 'template'>,
   note: Pick<LadderNote, 'kind' | 'reference' | 'text' | 'masks'>,
@@ -109,11 +81,7 @@ export function hiddenFraction(
         index < words.length,
     ),
   );
-  const denominator = containingVerseWordCount(
-    note,
-    hiddenIndices,
-    words.length,
-  );
+  const denominator = words.length;
   return Math.min(1, Math.max(0, hiddenIndices.size / denominator));
 }
 

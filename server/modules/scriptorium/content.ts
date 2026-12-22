@@ -6,7 +6,7 @@
  * cloze notes over 42 references, so this generates the same shape from the
  * verse text instead of asking anyone to author it twice.
  */
-import { resolvePassage, type ResolvedPassage } from './esv.ts';
+import { resolvePassage, type ResolvedPassage } from './passage.ts';
 import {
   generateVerseNote,
   legacyMaskEligibleWordIndices as currentMaskEligibleWordIndices,
@@ -139,8 +139,6 @@ export function chooseMasks(text: string): number[][] {
     [],
     generateVerseNote({
       kind: 'ok',
-      book: '',
-      chapter: 0,
       canonical: '',
       verses: [{ n: 1, text }],
     }).masks,
@@ -360,14 +358,12 @@ function mediaOf(note: NoteRow, flip = false): NoteMedia {
 }
 
 function exactPassage(
-  note: Pick<NoteRow, 'kind' | 'text'> & { reference?: string | null },
+  note: Pick<NoteRow, 'kind' | 'text' | 'extras'> & { reference?: string | null },
 ): ResolvedPassage | null {
   if (note.kind !== 'verse' || !note.reference) return null;
-  const passage = resolvePassage(note.reference);
+  const passage = resolvePassage(note.reference, note.text, note.extras);
   if (passage.kind === 'error') return null;
-  return passage.verses.map((verse) => verse.text).join(' ') === note.text
-    ? passage
-    : null;
+  return passage;
 }
 
 function hasFrontImage(

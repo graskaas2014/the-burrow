@@ -21,22 +21,6 @@ export type AnkiStatus = {
   url?: string;
   due?: { new: number; learn: number; review: number };
 };
-type GCState = Record<string, unknown>;
-type GCEntry = Record<string, unknown>;
-type GCErrorCode = string;
-type GCErrorResponse = { error?: string; code?: GCErrorCode; state?: GCState };
-type GCEntriesQuery = Record<string, unknown>;
-type GCEntriesResponse = Record<string, unknown>;
-type GCDetailQuery = Record<string, unknown>;
-type GCDetailResponse = Record<string, unknown>;
-type GCDisplayedRevision = Record<string, unknown>;
-type GCEntryMutationResponse = Record<string, unknown>;
-type GCNoteMutationResponse = Record<string, unknown>;
-type GCPageQuery = Record<string, unknown>;
-type GCMatchesResponse = Record<string, unknown>;
-type GCResolveInput = Record<string, unknown>;
-type GCResolveResponse = Record<string, unknown>;
-type GCSyncResponse = Record<string, unknown>;
 import type { CardNode } from '../../server/modules/scriptorium/study/sanitize.ts';
 import type { GuidedView } from '../../server/modules/scriptorium/guided/store.ts';
 import type { Answer as GuidedAnswer } from '../../server/modules/scriptorium/guided/rules.ts';
@@ -55,19 +39,6 @@ export type Person = {
   remembrall?: 'decks';
   birthday?: string | null;
   blurb?: string | null;
-};
-
-export type DevotionNarration = {
-  state: 'dormant' | 'none' | 'ready' | 'absent' | 'over_cap' | 'too_long';
-  tts_live: boolean;
-  audio?: string;
-  message?: string;
-};
-export type DevotionNarrationSettings = {
-  month: string;
-  used: number;
-  limit: number;
-  source: 'env' | 'keeper';
 };
 
 export type WellnessDay = {
@@ -89,18 +60,6 @@ export type FamilyPerson = Person & {
 };
 
 export type NavItem = { label: string; glyph: string; href: string; order: number };
-
-/**
- * Prayers this week (2026-09-30): how many prayers each family member
- * prayed on each of the last seven family days, oldest first, ending today.
- * `count` is null for a day before counting began, which is not the same as 0.
- */
-export type PrayerWeekDay = { day: string; count: number | null };
-export type PrayerWeek = {
-  today: string;
-  counting_began: string;
-  people: Array<{ person: string; days: PrayerWeekDay[] }>;
-};
 
 export type HouseBranding = {
   houseName: string;
@@ -160,82 +119,6 @@ export type AiStatus = {
 };
 export type IllustrateResult = { media_id: string } | { outcome: AiImageOutcome };
 
-export type IlluminatorAiStatus = 'ok' | 'unavailable' | 'declined' | 'failed' | 'cap';
-export type IlluminatorPassage = {
-  canonical: string;
-  verses: { n: number; text: string }[];
-  existing: { note_id: string; reference: string | null } | null;
-};
-export type IlluminatorComponentKind =
-  | 'recite'
-  | 'ladder'
-  | 'first-letters'
-  | 'chain'
-  | 'scramble'
-  | 'illumination'
-  | 'question';
-export type IlluminatorComponent = {
-  id: string;
-  kind: IlluminatorComponentKind;
-  template: string;
-  prompt: string;
-  answer: string;
-  text: string;
-  caption: string;
-  set_aside: boolean;
-  edited: boolean;
-};
-export type IlluminatorLearner = {
-  id: string;
-  name: string;
-  glyph: string;
-  checked: boolean;
-  member: boolean;
-};
-export type IlluminatorDraft = {
-  id: string;
-  reference: string;
-  status: 'draft' | 'approved';
-  created_by: string;
-  created_at: string;
-  updated_at: string;
-  payload: {
-    version: 1;
-    passage: Pick<IlluminatorPassage, 'canonical' | 'verses'>;
-    verse: {
-      kind: 'verse';
-      reference: string;
-      text: string;
-      masks: number[][];
-      extras: Record<string, unknown>;
-    };
-    components: IlluminatorComponent[];
-    learners: IlluminatorLearner[];
-    question_status: IlluminatorAiStatus;
-    art_status: IlluminatorAiStatus;
-    illustration_media_id: string | null;
-    image_model: AiImageModel;
-    custom_prompt?: string | null;
-  };
-};
-export type IlluminatorDraftPatch = {
-  action?: 'regenerate' | 'illustrate';
-  model?: AiImageModel;
-  component_id?: string;
-  set_aside?: boolean;
-  prompt?: string;
-  answer?: string;
-  user_id?: string;
-  checked?: boolean;
-};
-export type IlluminatorApproveResult = {
-  id: string;
-  status: 'approved';
-  notes: string[];
-  cards: number;
-  learners: string[];
-};
-
 export type NoteDraft = {
   kind: NoteKind;
   prompt?: string;
@@ -288,220 +171,6 @@ export type ScriptoriumWidget = {
   decks: DeckStudy[];
   verses: number;
 };
-
-export type PrayerVisibility = 'family' | 'adults' | 'private' | 'people';
-export type PrayedBy = { id: string; name: string; glyph: string };
-export type PrayerUpdate = {
-  id: string;
-  request_id: string;
-  author: string | null;
-  author_name: string | null;
-  body: string;
-  created_at: string;
-  created_on: string;
-};
-export type PrayerNote = PrayerUpdate;
-export type PrayerNoteAuthor = {
-  id: string | null;
-  name: string;
-};
-export type PrayerAudienceInput = {
-  visibility?: PrayerVisibility;
-  readers?: string[];
-  subject_can_see?: boolean;
-};
-export type PrayerList = 'family' | 'church' | 'friends';
-export type PrayerEditInput = PrayerAudienceInput & { need?: string; list?: PrayerList; subject_user_id?: string; subject_name?: string };
-export type PrayerCarried = {
-  people: number;
-  times: number;
-  /** Named counts belong only to answered prayers; guests stay anonymous. */
-  by?: Array<{ user_id: string; name: string; times: number }>;
-  others_times?: number;
-};
-export type PrayerBase = {
-  you_gap?: { stage: number; next_due: string; reset_day: string | null };
-  pin?: { since: string } | null;
-  can_pin?: boolean;
-  id: string;
-  list: PrayerList;
-  subject_user_id: string | null;
-  subject_name: string | null;
-  need: string;
-  asked_by: string | null;
-  visibility: PrayerVisibility;
-  /** These two walls are returned only to the person who asked. */
-  readers?: string[];
-  subject_can_see?: boolean;
-  state: 'active' | 'answered' | 'retired';
-  answer: string | null;
-  answered_by: string | null;
-  answered_on: string | null;
-  created_at: string;
-  updated_at: string;
-  asked_on: string;
-  family_today: string;
-  asked_days: number;
-  /** Asking-to-answer family-day span, present only after an answer. */
-  carried_days?: number;
-  carried: PrayerCarried;
-  you_last_prayed: string | null;
-  about_you: boolean;
-  you_asked: boolean;
-  prayed_today: PrayedBy[];
-  /** Set only on a request in a prayer folder (#151): its folder and the name it sits under. */
-  folder_id?: string;
-  name_id?: string;
-};
-export type Prayer = PrayerBase & {
-  /** The list carries one quiet line, never the full child collection. */
-  latest_update: PrayerUpdate | null;
-  /** Author presence only: note bodies never ride in a list payload. */
-  note_authors: PrayerNoteAuthor[];
-};
-export type PrayerDetail = PrayerBase & {
-  /** The detail read carries the full history, oldest first. */
-  updates: PrayerUpdate[];
-  notes: PrayerNote[];
-};
-/** Who passed your house-prayer or ask card "prayed" today, signed in as themselves (Phase 48). Today only. */
-export type PrayedFor = { people: PrayedBy[]; when: 'this morning' | 'today' | 'tonight' } | null;
-export type PrayerWidget = {
-  carrying: number;
-  today: { dealt: boolean; cards: number; prayed: number; done: boolean; left?: number };
-  /** "<names> prayed for you this morning", as data; null when nobody has today. */
-  prayed_for_you?: PrayedFor;
-  /** True when this person has no ask: "What can your family pray for you?" */
-  ask_prompt?: boolean;
-  /** tracked issue: the urgent requests this person can read, newest mark first. Absent when there are none. */
-  urgent?: PrayerUrgentItem[];
-};
-/** One urgent request on Today. `can_change`, `through` and `comes_off_tomorrow` reach only its asker and the parents. */
-export type PrayerUrgentItem = {
-  id: string; subject_user_id: string | null; subject_name: string | null; subject: string | null; need: string; list: string;
-  latest_update: PrayerUpdate | null; prayed: boolean; since: string;
-  can_change?: true; through?: string; comes_off_tomorrow?: boolean;
-};
-/** GET /requests/:id/urgent. `readers` and `others` (unnamed guests) only when `can_change`. */
-export type PrayerUrgentState = {
-  urgent: { since: string; through?: string; comes_off_tomorrow?: boolean } | null; can_change: boolean;
-  readers?: PrayedBy[]; others?: number;
-};
-/** tracked issue: a prayer folder as one of its readers sees it (GET /folders, GET /folders/:id). `shared_with` and the
- *  maker are named in the viewer's own words; `names` counts its live names. */
-export type PrayerFolderSummary = {
-  id: string; name: string; mine: boolean; maker: PrayedBy; shared_with: PrayedBy[]; names: number; created_at: string;
-};
-/** One live name in a folder, with its open requests under it (each the ordinary list shape). `you_last_prayed` is the
- *  viewer's own last family day on the name, null until she prays it; nobody else's day is ever sent (P6c). */
-export type PrayerFolderName = { id: string; name: string; created_at: string; you_last_prayed: string | null; requests: Prayer[] };
-/** tracked issue (P6c): what setting a name down or erasing it will take, as the server counts it. Sent back unchanged. */
-export type PrayerNameSetDownConfirm = { open_requests: number };
-export type PrayerNameEraseConfirm = { requests: number; cannot_be_undone: true };
-export type PrayerFolderPage = {
-  folder: PrayerFolderSummary;
-  names: PrayerFolderName[];
-  set_down_names: Array<{ id: string; name: string; created_at: string; set_down_at: string | null }>;
-};
-/** tracked issue (P6b): a request in a girl's folder as a parent reads it at the Keeper's desk (GET /desk/folders/:id):
- *  its words, who asked it, and every update and note. It carries no control and none of the parent's own marks. */
-export type PrayerDeskRequest = {
-  id: string; folder_id: string; name_id: string; subject_name: string; need: string; state: Prayer['state'];
-  asked_by: string | null; created_at: string; updated_at: string; asked_on: string; family_today: string; asked_days: number;
-  updates: PrayerUpdate[]; notes: PrayerNote[];
-};
-export type PrayerDeskFolderPage = {
-  folder: PrayerFolderSummary;
-  names: Array<{ id: string; name: string; created_at: string; requests: PrayerDeskRequest[] }>;
-  set_down_names: Array<{ id: string; name: string; created_at: string; set_down_at: string | null }>;
-};
-export type PrayerBookMarks = { prayed: Record<string, PrayedBy[]> };
-/** A person's one current "pray for me" line. Never its history. */
-export type PrayerAsk = { id: string; text: string; since: string };
-export type PrayerPraise = {
-  id: string; words: string; created_at: string; date: string;
-  subject: { id: string | null; name: string; glyph: string | null };
-  added_by: PrayedBy | null;
-  can_remove: boolean;
-};
-export type PrayerFamilyPersonSection = {
-  key: string; kind: 'person'; person: PrayedBy; you: boolean;
-  ask: PrayerAsk | null; prayed_for: PrayedFor; can_pray: boolean; requests: Prayer[];
-};
-export type PrayerFamilyListSection = { key: 'others' | 'church' | 'friends'; kind: 'others' | 'church' | 'friends'; label: string; requests: Prayer[] };
-export type PrayerFamilySection = PrayerFamilyPersonSection | PrayerFamilyListSection;
-export type PrayerFamilyRequests = { house_prayer: string; ask_prompt: boolean; sections: PrayerFamilySection[] };
-export type PrayerFamilyPraise =
-  | { kind: 'answered'; date: string; id: string; request: Prayer }
-  | { kind: 'praise'; date: string; id: string; praise: PrayerPraise };
-export type PrayerSetDown = {
-  id: string; need: string; subject_user_id: string | null; subject_name: string | null; asked_by: string | null;
-  list: PrayerList; visibility: PrayerVisibility; asked_on: string; set_down_on: string;
-};
-export type PrayerPronouns = { object: 'her' | 'him'; possessive: 'her' | 'his' };
-export type PrayerHouse = {
-  text: string; slots: string[]; updated_at: string; updated_by: { id: string; name: string } | null;
-  people: Array<{ person: PrayedBy; pronouns: PrayerPronouns; text: string }>;
-};
-export type PrayerAskLine = {
-  id: string; text: string; created_at: string; replaced_at: string | null; current: boolean;
-  author: { id: string | null; name: string } | null;
-};
-export type PrayerSessionCard = {
-  can_undo?: boolean;
-  detail?: {
-    /** Null on an ask card: an ask keeps no tally of its own. */
-    times: number | null; days: number;
-    prayed_today: Array<{ id: string; name: string; glyph: string; count: number }>;
-    updates: Array<{ id: string; body: string; created_at: string; author_name?: string | null }>;
-    notes: Array<{ id: string; body: string; created_at: string; author_name?: string | null }>;
-  };
-  pos: number;
-  /** 'name' is a folder deck's name card (#151). */
-  kind: 'book' | 'request' | 'gc' | 'answered' | 'person' | 'ask' | 'praise' | 'name';
-  list: string;
-  /** A folder deck's card: the folder it was dealt from. */
-  folder?: { id: string; name: string };
-  /** A name card: the name, and how many open requests sit under it. */
-  name?: { id: string; name: string; folder_id: string; open_requests: number };
-  outcome: 'prayed' | 'skipped' | null;
-  slug?: string;
-  request?: Prayer;
-  entry?: GCEntry;
-  reopened?: boolean;
-  /** Person and ask cards: who the card is for, in the viewer's words. */
-  person?: PrayedBy;
-  /** Person card: the house prayer with this person's name and pronouns filled in. */
-  house_prayer?: string;
-  /** Person card: who prayed for this person today. */
-  prayed_for?: PrayedFor;
-  /** Ask card: the person's current ask. */
-  ask?: PrayerAsk;
-  /** Ask card: who passed this ask card "prayed" today. */
-  prayed_today?: PrayedBy[];
-  /** Praise card: the thank-you, shown once. */
-  praise?: PrayerPraise;
-};
-export type PrayerSessionToday = {
-  day: string; cards: PrayerSessionCard[]; done: boolean; more: number; last_undo_pos?: number | null;
-  ask_prompt?: boolean; prayed_for_you?: PrayedFor;
-};
-/** A prayer folder's own deck today (#151): up to five cards a sitting, Keep going for five more. */
-export type PrayerFolderDeck = {
-  day: string; folder: { id: string; name: string }; cards: PrayerSessionCard[]; done: boolean; more: number; last_undo_pos: number | null;
-};
-export type PrayerScheduleKind = 'every' | 'days' | 'often' | 'date' | 'chosen';
-export type PrayerBookSchedule = { prayer: string; kind: PrayerScheduleKind; days: string | null; date: string | null; since: string };
-export type PrayerSessionSettings = {
-  swipe_right_prayed?: boolean;
-  counts: Partial<Record<'prayers' | PrayerList | 'gc', number>>;
-  switches: { new_first: boolean; answered: boolean };
-  schedules: PrayerBookSchedule[] | null;
-  can_edit_counts: boolean;
-  /** #151: each folder's daily number (0 to 5) and how many of its cards are due; base plus each lesser of the two is the daily total. */
-  folders?: PrayerFolderNumbers;
-};
-export type PrayerFolderNumbers = { base: number; items: Array<{ id: string; name: string; daily: number; due: number }> };
 
 export type OwlTrinket = { key: string; label: string; glyph: string; at: number };
 export type OwlCare = {
@@ -1424,90 +1093,6 @@ export type TellyHistory = {
   tz: string;
   rows: TellyHistoryRow[];
 };
-export type MarginPrompt = 'sermon' | 'bread' | 'school' | 'reading';
-export type MarginBook = { name: string; chapters: number };
-/**
- * A scripture reference the server found in a note's prose. Derived on read,
- * never stored, so it is optional here: a payload that predates the feature is
- * a body with no links, not a broken note.
- */
-export type ScriptureLink = {
-  start: number;
-  end: number;
-  text: string;
-  reference: string;
-  book: string;
-  chapter: number;
-  verse_from: number | null;
-  verse_to: number | null;
-};
-/** A note from ANOTHER passage whose newest writing points at this one. */
-export type MarginMention = {
-  note_id: string;
-  reference: string;
-  book: string;
-  chapter: number;
-  verse_from: number;
-  author: { name: string; glyph: string } | null;
-  excerpt: string;
-};
-export type MarginVerse = {
-  n: number;
-  text: string;
-  mentions?: number;
-  mentioned_by?: MarginMention[];
-};
-export type MarginVersion = {
-  id: string;
-  body: string;
-  written_at: string;
-  links?: ScriptureLink[];
-};
-export type MarginReactionKind = 'heart' | 'pray' | 'fire' | 'laugh';
-export type MarginReactions = {
-  counts: Record<MarginReactionKind, number>;
-  mine: MarginReactionKind[];
-  who: Record<
-    MarginReactionKind,
-    { id: string; name: string; glyph: string }[]
-  >;
-};
-export type MarginNote = {
-  id: string;
-  reference: string;
-  book: string;
-  chapter: number;
-  verse_from: number;
-  verse_to: number;
-  author: { id: string; name: string; glyph: string } | null;
-  prompted_by: MarginPrompt | null;
-  created_at: string;
-  parent_id?: string | null;
-  reactions?: MarginReactions;
-  replies?: MarginNote[];
-  versions: MarginVersion[];
-  hidden: boolean;
-  hidden_at?: string;
-  hidden_reason?: string | null;
-  hidden_by?: { id: string; name: string } | null;
-};
-export type MarginChapter = {
-  book: string;
-  chapter: number;
-  display: string;
-  verses: MarginVerse[];
-  notes: MarginNote[];
-  chapter_mentions?: number;
-  chapter_mentioned_by?: MarginMention[];
-};
-export type MarginsWidget = {
-  this_week: number;
-  latest: {
-    reference: string;
-    author_name: string | null;
-    written_at: string;
-  } | null;
-};
 export type TaskPart = 'anytime' | 'morning' | 'afternoon' | 'evening';
 export type TaskItem = {
   id: string; name: string; picture: string; part: TaskPart; day: string;
@@ -1739,168 +1324,11 @@ export type GroceryState = {
   history_names: string[];
 };
 export type CopyworkPassage = { reference: string; text: string };
-/**
- * THE DAILY BREAD — one reading for the whole house.
- *
- * The payload shapes mirror the module's own serializers: shared plan and day,
- * per-person read-mark, and a faces row that only ever describes today.
- * `question_draft` appears in the Keeper types alone — it never rides a
- * family-facing payload, so no family-facing type here carries it.
- */
-export type DevotionPlanSource = 'bundled' | 'authored' | 'ai';
-export type DevotionFace = { id: string; name: string; glyph: string; read: boolean };
-export type DevotionVerse = { n: number; text: string };
-export type DevotionRef = {
-  reference: string;
-  display: string;
-  verses: DevotionVerse[];
-};
-/** The day view only: how many margin notes THIS viewer may see on this verse. */
-export type DevotionReadingVerse = DevotionVerse & { notes: number };
-export type DevotionReadingRef = {
-  reference: string;
-  display: string;
-  book: string;
-  chapter: number;
-  verses: DevotionReadingVerse[];
-};
-export type DevotionPlanLabel = { id: string; name: string; source: DevotionPlanSource };
-/** No plan is on the table; the faces row still names the house. */
-export type DevotionTodayEmpty = { plan: null; faces: DevotionFace[] };
-/** The plan ran out. There is no passage, so there is nothing to mark. */
-export type DevotionTodayFinished = {
-  plan: DevotionPlanLabel;
-  day: number;
-  of: number;
-  finished: true;
-  paused: boolean;
-  read: boolean;
-  faces: DevotionFace[];
-};
-/**
- * The plan is on the table but its first morning has not come. There is no
- * passage yet, so there is no day, no question and nothing to mark — the only
- * honest thing this shape can say is when the house starts.
- */
-export type DevotionTodayPending = {
-  plan: DevotionPlanLabel;
-  of: number;
-  starts_tomorrow: true;
-  paused: boolean;
-  faces: DevotionFace[];
-  read: false;
-};
-export type DevotionTodayReading = {
-  plan: DevotionPlanLabel;
-  day: number;
-  of: number;
-  finished: false;
-  paused: boolean;
-  refs: DevotionReadingRef[];
-  /** The approved question, or nothing — an unapproved day serves the passage alone. */
-  question: string | null;
-  thought: string | null;
-  read: boolean;
-  faces: DevotionFace[];
-  /** The day's text could not be served; `refs` is empty rather than wrong. */
-  problem: boolean;
-};
-export type DevotionToday =
-  | DevotionTodayEmpty
-  | DevotionTodayFinished
-  | DevotionTodayPending
-  | DevotionTodayReading;
-
-export type DevotionEarlierDays = {
-  plan: DevotionPlanLabel | null;
-  days: { day: number; display: string | null; read_by: string[] }[];
-  people: { id: string; name: string; glyph: string }[];
-};
-
-export type DevotionPlanRow = {
-  id: string;
-  slug: string;
-  name: string;
-  source: DevotionPlanSource;
-  length_days: number;
-  created_by: string | null;
-  created_at: string;
-  updated_at: string;
-};
-export type DevotionShelfPlan = DevotionPlanRow & { pending_drafts: number };
-export type DevotionShelf = {
-  active: {
-    plan_id: string;
-    day: number;
-    of: number;
-    finished: boolean;
-    paused: boolean;
-    /** The plan is set out but the house starts on it tomorrow morning. */
-    starts_tomorrow: boolean;
-  } | null;
-  plans: DevotionShelfPlan[];
-};
-/** Admin-only: the one serializer that carries `question_draft`. */
-export type DevotionKeeperDay = {
-  day: number;
-  refs: string[];
-  displays: string[];
-  question: string | null;
-  question_draft: string | null;
-  thought: string | null;
-  /** The stored reference did not resolve; `displays` is empty, `refs` is raw. */
-  problem: boolean;
-};
-export type DevotionPlanDetail = { plan: DevotionPlanRow; days: DevotionKeeperDay[] };
-/**
- * Admin-only: ONE day's readings, in full, so the Keeper can read a plan before
- * she puts it in front of the children. `problem` carries the same honest
- * degrade as the day serializer — the reference could not be read, so `refs` is
- * empty rather than wrong.
- */
-export type DevotionPlanDayText = {
-  day: number;
-  refs: DevotionRef[];
-  problem: boolean;
-};
-export type DevotionNewPlanDay = { refs: string[]; question?: string; thought?: string };
-export type DevotionDayPatch =
-  | { approve: true }
-  | { question: string }
-  | { clear_draft: true }
-  | { thought: string };
-export type DevotionAiOutcome = 'ok' | 'unavailable' | 'declined' | 'failed';
-/** Which morning a newly-set-out plan begins on. */
-export type DevotionStart = 'now' | 'tomorrow';
-export type DevotionsWidget =
-  | { plan: null }
-  | {
-      plan: string;
-      day: number;
-      of: number;
-      finished: boolean;
-      display: string | null;
-      read: boolean;
-      /** Set out, not started: `display` is null and `day` is 1. */
-      starts_tomorrow?: true;
-    };
-export type DevotionsPanelBlock = {
-  plan: string;
-  day: number;
-  of: number;
-  display: string;
-  question: string | null;
-  faces: DevotionFace[];
-  paused: boolean;
-};
-
 export type Perch = {
   letters: number;
-  prayers: { count: number; fresh: boolean };
   copywork: { count: number; fresh: boolean };
-  devotions: { count: number; fresh: boolean };
 };
-export type PerchChannel = 'prayer' | 'letters' | 'copywork' | 'devotions';
+export type PerchChannel = 'letters' | 'copywork';
 export type OwleryPanelBlock = {
   flights: { to: string }[];
   broadcasts: {
@@ -2169,16 +1597,13 @@ export type HomeWidgets = {
   music?: { room: MusicRoom | null };
   videos?: VideosWidget;
   scriptorium?: ScriptoriumWidget | AnkiWidget | StudyWidget;
-  prayer?: PrayerWidget;
   owlery?: OwleryWidget;
   copywork?: CopyworkWidget;
   map?: MapWidget;
   training?: TrainingWidget | null;
-  devotions?: DevotionsWidget;
   school?: SchoolWidget | null;
   tasks?: TasksToday & { koin_asks_waiting?: number };
   grocery?: GroceryWidget;
-  margins?: MarginsWidget;
   calendar?: CalendarDayView;
   telly?: TellyState;
   typing?: TypingWidget | null;
@@ -2222,7 +1647,7 @@ export type MusicResult = { outcome: 'confirmed' | 'unknown'; affected: string[]
 export type MusicPlay = { room: string; rooms?: string[]; item: MusicItem; enqueue?: 'replace' | 'play' | 'next' | 'add'; shuffle?: boolean; confirmation?: string };
 export type MusicGroup = { room: string; rooms?: string[]; ungroup?: boolean; confirmation?: string };
 
-export type VideoReactionKind = 'heart' | 'pray' | 'fire' | 'laugh';
+export type VideoReactionKind = 'heart' | 'fire' | 'laugh';
 export type VideoPerson = Pick<Person, 'id' | 'name' | 'glyph'>;
 export type VideoHideMarks = {
   hidden_at?: string | null;
@@ -2267,7 +1692,6 @@ export type Progress = {
 
 export type AdminPerson = Omit<FamilyPerson, 'created_at'> & {
   disabled_at: string | null;
-  /** Fills the house prayer: her/her by default, him/his (Phase 48). */
   pronoun: 'her' | 'him';
   /** The girls' word for this person (Daddy, Mommy); only the desk sees it. */
   called: string | null;
@@ -2321,7 +1745,6 @@ export type ActivityPerson = {
   glyph: string;
   weeks: ActivityWeek[];
   totals: Omit<ActivityWeek, 'start'>;
-  prayer_all_time: number;
 };
 
 export type ActivityOverview = {
@@ -2628,45 +2051,6 @@ async function guidedCall(path: string, body?: unknown): Promise<GuidedView> {
   }
 }
 
-/** GC needs domain conflicts and current health without changing other API callers. */
-export class GCApiError extends Error {
-  constructor(readonly status: number, message: string, readonly code?: GCErrorCode, readonly state?: GCState) {
-    super(message);
-  }
-}
-
-async function gcCall<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const method = (init.method ?? 'GET').toUpperCase();
-  let ok = false;
-  try {
-    const sent = sending(`/api/m/prayer/gc${path}`, method);              // A5: the same gate as `call`
-    if (!sent) return never<T>();
-    const response = await fetch(`/api/m/prayer/gc${path}`, {
-      credentials: 'same-origin', cache: 'no-store',
-      ...init, headers: init.body ? { 'content-type': 'application/json' } : {},
-    });
-    if (!admitted(sent, response)) return never<T>();
-    ok = response.ok;
-    const body = await response.json();
-    if (documentRetired()) return never<T>();
-    if (!response.ok) {
-      const failure = body as GCErrorResponse & { message?: string };
-      throw new GCApiError(response.status, failure.error ?? failure.message ?? 'The GC list could not be read.', failure.code, failure.state);
-    }
-    return body as T;
-  } finally {
-    // Every GC write reports once, answered or not (ISC-88). The GC reads stay outside the kept store.
-    if (method !== 'GET') reportWrite(`/api/m/prayer/gc${path}`, method, ok);
-  }
-}
-
-function gcQuery(query: GCEntriesQuery | GCPageQuery): string {
-  const values = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined && value !== false && value !== '') values.set(key, value === true ? '1' : String(value));
-  }
-  return values.size ? `?${values}` : '';
-}
 
 // ── The new Remembrall, like Anki : the study routes under /api/m/scriptorium/study/* ──
 //
@@ -2926,18 +2310,6 @@ export const api = {
     `/api/m/videos/${target === 'video' ? 'v' : 'comments'}/${encodeURIComponent(id)}/${hidden ? 'hide' : 'unhide'}`,
     { method: 'POST', body: '{}' },
   ),
-  gcState: () => gcCall<GCState>('/state'),
-  gcEntries: (query: GCEntriesQuery = {}) => gcCall<GCEntriesResponse>(`/entries${gcQuery(query)}`),
-  gcEntry: (id: string, query: GCDetailQuery = {}) => gcCall<GCDetailResponse>(`/entries/${encodeURIComponent(id)}${gcQuery(query)}`),
-  gcSeen: (id: string, body: GCDisplayedRevision) => gcCall<GCEntryMutationResponse>(`/entries/${encodeURIComponent(id)}/seen`, { method: 'POST', body: JSON.stringify(body) }),
-  gcPrayed: (id: string, body: GCDisplayedRevision) => gcCall<GCEntryMutationResponse>(`/entries/${encodeURIComponent(id)}/prayed`, { method: 'POST', body: JSON.stringify(body) }),
-  gcUnprayed: (id: string, body: GCDisplayedRevision) => gcCall<GCEntryMutationResponse>(`/entries/${encodeURIComponent(id)}/prayed`, { method: 'DELETE', body: JSON.stringify(body) }),
-  gcAddNote: (id: string, body: string) => gcCall<GCNoteMutationResponse>(`/entries/${encodeURIComponent(id)}/notes`, { method: 'POST', body: JSON.stringify({ body }) }),
-  gcEditNote: (id: string, body: string) => gcCall<GCNoteMutationResponse>(`/notes/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ body }) }),
-  gcDeleteNote: (id: string) => gcCall<GCNoteMutationResponse>(`/notes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  gcMatches: (query: GCPageQuery = {}) => gcCall<GCMatchesResponse>(`/matches${gcQuery(query)}`),
-  gcResolve: (id: string, body: GCResolveInput) => gcCall<GCResolveResponse>(`/matches/${encodeURIComponent(id)}/resolve`, { method: 'POST', body: JSON.stringify(body) }),
-  gcSync: () => gcCall<GCSyncResponse>('/sync', { method: 'POST' }),
   ankiPublication: () => call<{ pending: boolean; error: string | null }>('/api/m/scriptorium/anki/publication'),
   retryAnkiPublication: () => call<{ pending: boolean; error: string | null }>('/api/m/scriptorium/anki/publication/retry', { method: 'POST', body: '{}' }),
   session: () => call<SessionPayload>('/api/session'),
@@ -2977,171 +2349,6 @@ export const api = {
       body: JSON.stringify({ userId }),
     }),
   people: () => call<FamilyPerson[]>('/api/people'),
-  /** Everyone's seven numbers in one request. */
-  prayerWeek: () => call<PrayerWeek>('/api/m/prayer/week'),
-  prayers: (state: Prayer['state'] = 'active') =>
-    call<{ requests: Prayer[] }>(`/api/m/prayer/requests?state=${state}`),
-  prayerBook: () => call<PrayerBookMarks>('/api/m/prayer/book'),
-  prayerBookAudio: () => call<{ slugs: string[] }>('/api/m/prayer/book/audio'),
-  prayerSessionToday: () => call<PrayerSessionToday>('/api/m/prayer/session/today'),
-  prayerSessionNote: (pos: number, day: string, body: string) => call<{id:string}>(`/api/m/prayer/session/today/${pos}/notes`, {method:'POST',body:JSON.stringify({day,body})}),
-  prayerSessionExtend: (day: string) => call<PrayerSessionToday>('/api/m/prayer/session/more', { method: 'POST', body: JSON.stringify({ day }) }),
-  prayerSessionDirection: (right_prayed: boolean) => call<{ok:true}>('/api/m/prayer/session/direction', { method:'PUT', body:JSON.stringify({right_prayed}) }),
-  prayerPin: (id: string, pinned: boolean) => call<{ok:true;pin:{since:string}|null}>(`/api/m/prayer/requests/${encodeURIComponent(id)}/pin`, { method:'PUT', body:JSON.stringify({pinned}) }),
-  /** tracked issue: who will see it first (ISC-76), then the mark (`confirmed` only after they were shown), and Keep it up. */
-  prayerUrgent: (id: string) => call<PrayerUrgentState>(`/api/m/prayer/requests/${encodeURIComponent(id)}/urgent`),
-  setPrayerUrgent: (id: string, body: { urgent: true; confirmed: true } | { urgent: false }) =>
-    call<{ ok: true; urgent: PrayerUrgentState['urgent'] }>(`/api/m/prayer/requests/${encodeURIComponent(id)}/urgent`, { method: 'PUT', body: JSON.stringify(body) }),
-  keepPrayerUrgent: (id: string) =>
-    call<{ ok: true; urgent: PrayerUrgentState['urgent'] }>(`/api/m/prayer/requests/${encodeURIComponent(id)}/urgent/keep`, { method: 'POST', body: '{}' }),
-  /** `ask_id` is the ask an ask card showed; the server refuses a pass over words since replaced (409 ask_changed). */
-  prayerSessionPass: (pos: number, outcome: 'prayed' | 'skipped', revision?: number, day?: string, request_ids?: string[], ask_id?: string) =>
-    call<{ ok: true; outcome: 'prayed' | 'skipped' | null; reopened: boolean }>(`/api/m/prayer/session/today/${pos}`, {
-      method: 'POST', body: JSON.stringify({ outcome, ...(revision === undefined ? {} : { revision }), ...(day === undefined ? {} : { day }), ...(request_ids === undefined ? {} : { request_ids }), ...(ask_id === undefined ? {} : { ask_id }) }),
-    }),
-  prayerSessionUndo: (pos: number, day: string) =>
-    call<{ ok: true; outcome: null }>(`/api/m/prayer/session/today/${pos}?day=${encodeURIComponent(day)}`, { method: 'DELETE' }),
-  /** A prayer folder's deck (#151): today's sitting, dealt on the first read of the day and resumed after. */
-  prayerFolderDeck: (folderId: string) => call<PrayerFolderDeck>(`/api/m/prayer/folders/${encodeURIComponent(folderId)}/deck`),
-  prayerFolderDeckMore: (folderId: string, day: string) =>
-    call<PrayerFolderDeck>(`/api/m/prayer/folders/${encodeURIComponent(folderId)}/deck/more`, { method: 'POST', body: JSON.stringify({ day }) }),
-  prayerFolderDeckPass: (folderId: string, pos: number, outcome: 'prayed' | 'skipped', day: string) =>
-    call<{ ok: true; outcome: 'prayed' | 'skipped'; reopened: boolean }>(`/api/m/prayer/folders/${encodeURIComponent(folderId)}/deck/${pos}`, { method: 'POST', body: JSON.stringify({ outcome, day }) }),
-  prayerFolderDeckUndo: (folderId: string, pos: number, day: string) =>
-    call<{ ok: true; outcome: 'prayed' | 'skipped' | null }>(`/api/m/prayer/folders/${encodeURIComponent(folderId)}/deck/${pos}?day=${encodeURIComponent(day)}`, { method: 'DELETE' }),
-  prayerFolderDeckNote: (folderId: string, pos: number, day: string, body: string) =>
-    call<{ id: string }>(`/api/m/prayer/folders/${encodeURIComponent(folderId)}/deck/${pos}/notes`, { method: 'POST', body: JSON.stringify({ day, body }) }),
-  /** "Pray for <name>" from the Family page: that person's house-prayer card, then their ask card. */
-  prayerPrayFor: (userId: string) =>
-    call<{ day: string; cards: PrayerSessionCard[] }>(`/api/m/prayer/session/pray-for/${encodeURIComponent(userId)}`, { method: 'POST', body: '{}' }),
-  prayerHouse: () => call<PrayerHouse>('/api/m/prayer/house'),
-  setPrayerHouse: (text: string) => call<{ ok: true }>('/api/m/prayer/house', { method: 'PUT', body: JSON.stringify({ text }) }),
-  prayerAsks: () => call<{ people: Array<{ person: PrayedBy; ask: PrayerAsk | null }>; ask_prompt: boolean }>('/api/m/prayer/asks'),
-  setPrayerAsk: (userId: string, text: string) =>
-    call<{ ok: true; ask: PrayerAsk }>(`/api/m/prayer/asks/${encodeURIComponent(userId)}`, { method: 'PUT', body: JSON.stringify({ text }) }),
-  clearPrayerAsk: (userId: string) =>
-    call<{ ok: true; cleared: boolean }>(`/api/m/prayer/asks/${encodeURIComponent(userId)}`, { method: 'DELETE' }),
-  prayerAskHistory: (userId: string) =>
-    call<{ person: { id: string; name: string; glyph?: string }; lines: PrayerAskLine[] }>(`/api/m/prayer/asks/${encodeURIComponent(userId)}/history`),
-  deletePrayerAskLine: (id: string) => call<{ ok: true }>(`/api/m/prayer/asks/lines/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  addPraise: (body: ({ subject_user_id: string } | { subject_name: string }) & { words: string }) =>
-    call<{ id: string }>('/api/m/prayer/praises', { method: 'POST', body: JSON.stringify(body) }),
-  removePraise: (id: string) => call<{ ok: true }>(`/api/m/prayer/praises/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  prayerFamilyRequests: () => call<PrayerFamilyRequests>('/api/m/prayer/family/requests'),
-  prayerFamilyPraises: () => call<{ praises: PrayerFamilyPraise[] }>('/api/m/prayer/family/praises'),
-  prayerFamilySetDown: () => call<{ requests: PrayerSetDown[] }>('/api/m/prayer/family/set-down'),
-  prayerSessionSettings: (user?: string) =>
-    call<PrayerSessionSettings>(`/api/m/prayer/session/settings${user ? `?user=${encodeURIComponent(user)}` : ''}`),
-  prayerSessionCounts: (counts: PrayerSessionSettings['counts'], user?: string) =>
-    call<{ ok: true }>(`/api/m/prayer/session/counts${user ? `?user=${encodeURIComponent(user)}` : ''}`, {
-      method: 'PUT', body: JSON.stringify({ counts }),
-    }),
-  /** A folder's daily number (#151): a grown-up's own, or a girl's set by a parent (`user`). */
-  prayerFolderNumber: (folderId: string, daily: number, user?: string) =>
-    call<{ ok: true; daily: number }>(`/api/m/prayer/session/folders/${encodeURIComponent(folderId)}${user ? `?user=${encodeURIComponent(user)}` : ''}`, {
-      method: 'PUT', body: JSON.stringify({ daily }),
-    }),
-  prayerSessionSwitches: (switches: Partial<PrayerSessionSettings['switches']>, user?: string) =>
-    call<{ ok: true }>(`/api/m/prayer/session/switches${user ? `?user=${encodeURIComponent(user)}` : ''}`, {
-      method: 'PUT', body: JSON.stringify(switches),
-    }),
-  prayerSchedule: (slug: string, body: { kind: PrayerScheduleKind; days?: number[]; date?: string }) =>
-    call<{ ok: true }>(`/api/m/prayer/session/schedules/${encodeURIComponent(slug)}`, {
-      method: 'PUT', body: JSON.stringify(body),
-    }),
-  bookPrayed: (slug: string) =>
-    call<{ ok: true; marked: boolean }>(
-      `/api/m/prayer/book/${encodeURIComponent(slug)}/prayed`,
-      { method: 'POST' },
-    ),
-  bookUnprayed: (slug: string) =>
-    call<{ ok: true; unmarked: boolean }>(
-      `/api/m/prayer/book/${encodeURIComponent(slug)}/prayed`,
-      { method: 'DELETE' },
-    ),
-  prayer: (id: string) => call<PrayerDetail>(`/api/m/prayer/requests/${id}`),
-  addPrayer: (body: PrayerAudienceInput & {
-    subject_user_id?: string | null;
-    subject_name?: string | null;
-    need: string;
-    list?: PrayerList;
-  }) =>
-    call<{ id: string }>('/api/m/prayer/requests', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
-  prayed: (id: string) =>
-    call<{ ok: true; marked: boolean }>(`/api/m/prayer/requests/${id}/prayed`, {
-      method: 'POST',
-    }),
-  unprayed: (id: string) =>
-    call<{ ok: true; unmarked: boolean }>(`/api/m/prayer/requests/${id}/prayed`, {
-      method: 'DELETE',
-    }),
-  answerPrayer: (id: string, story: string) =>
-    call<{ ok: true }>(`/api/m/prayer/requests/${id}/answered`, {
-      method: 'POST',
-      body: JSON.stringify({ story }),
-    }),
-  retirePrayer: (id: string) =>
-    call<{ ok: true }>(`/api/m/prayer/requests/${id}/retire`, { method: 'POST' }),
-  editPrayer: (id: string, patch: PrayerEditInput) =>
-    call<{ ok: true }>(`/api/m/prayer/requests/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
-    }),
-  addPrayerUpdate: (id: string, body: string) =>
-    call<{ id: string }>(`/api/m/prayer/requests/${id}/updates`, {
-      method: 'POST',
-      body: JSON.stringify({ body }),
-    }),
-  addPrayerNote: (id: string, body: string) =>
-    call<{ id: string }>(`/api/m/prayer/requests/${id}/notes`, {
-      method: 'POST',
-      body: JSON.stringify({ body }),
-    }),
-  /** tracked issue (prayer folders): the viewer's own folders and the ones shared with her, her own first. */
-  prayerFolders: () => call<{ folders: PrayerFolderSummary[] }>('/api/m/prayer/folders'),
-  prayerFolder: (id: string) => call<PrayerFolderPage>(`/api/m/prayer/folders/${encodeURIComponent(id)}`),
-  addPrayerFolder: (body: { name: string; shares?: string[] }) =>
-    call<{ id: string }>('/api/m/prayer/folders', { method: 'POST', body: JSON.stringify(body) }),
-  /** One name (`{ name }`) or several in one submit, one per line (`{ lines }`). */
-  addPrayerFolderNames: (id: string, body: { name: string } | { lines: string }) =>
-    call<{ ok: true; added: Array<{ id: string; name: string }> }>(`/api/m/prayer/folders/${encodeURIComponent(id)}/names`, {
-      method: 'POST', body: JSON.stringify(body),
-    }),
-  /** A prayer under a name: its folder, its name and who reads it all come from the name. */
-  addPrayerFolderRequest: (nameId: string, need: string) =>
-    call<{ id: string }>(`/api/m/prayer/folder-names/${encodeURIComponent(nameId)}/requests`, {
-      method: 'POST', body: JSON.stringify({ need }),
-    }),
-  /** tracked issue (P6b): who can see a folder, sent as the whole list; the maker only. Someone left out loses it on her
-   *  next read, and its cards leave her Pray today. */
-  setPrayerFolderShares: (id: string, shares: string[]) =>
-    call<{ ok: true; shared_with: PrayedBy[] }>(`/api/m/prayer/folders/${encodeURIComponent(id)}/shares`, {
-      method: 'PUT', body: JSON.stringify({ shares }),
-    }),
-  /** Rename a folder: the maker only. */
-  renamePrayerFolder: (id: string, name: string) =>
-    call<{ ok: true }>(`/api/m/prayer/folders/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ name }) }),
-  /** Set a folder down: gone from every reader's page, stack and deck, its rows kept. The maker only. */
-  setDownPrayerFolder: (id: string) =>
-    call<{ ok: true }>(`/api/m/prayer/folders/${encodeURIComponent(id)}/set-down`, { method: 'POST', body: JSON.stringify({}) }),
-  /** What setting a name down will set down with it (P5b's confirm, the maker only). */
-  prayerFolderNameSetDownConfirm: (nameId: string) =>
-    call<{ confirm: PrayerNameSetDownConfirm }>(`/api/m/prayer/folder-names/${encodeURIComponent(nameId)}/set-down`),
-  /** Set a name down, sending back the confirm exactly as shown; a changed count answers 409 `confirm_changed`. */
-  setDownPrayerFolderName: (nameId: string, confirm: PrayerNameSetDownConfirm) =>
-    call<{ ok: true; set_down: number }>(`/api/m/prayer/folder-names/${encodeURIComponent(nameId)}/set-down`, { method: 'POST', body: JSON.stringify({ confirm }) }),
-  /** What erasing a name for good will take, and that it cannot be undone (P5b's confirm, the maker only). */
-  prayerFolderNameEraseConfirm: (nameId: string) =>
-    call<{ confirm: PrayerNameEraseConfirm }>(`/api/m/prayer/folder-names/${encodeURIComponent(nameId)}/erase`),
-  /** Erase a name for good, sending back the confirm exactly as shown. */
-  erasePrayerFolderName: (nameId: string, confirm: PrayerNameEraseConfirm) =>
-    call<{ ok: true; erased: number }>(`/api/m/prayer/folder-names/${encodeURIComponent(nameId)}/erase`, { method: 'POST', body: JSON.stringify({ confirm }) }),
-  /** The Keeper's desk: each girl's folders, for a parent, read-only. */
-  prayerDeskFolders: () => call<{ folders: PrayerFolderSummary[] }>('/api/m/prayer/desk/folders'),
-  prayerDeskFolder: (id: string) => call<PrayerDeskFolderPage>(`/api/m/prayer/desk/folders/${encodeURIComponent(id)}`),
   mailbox: () => call<Mailbox>('/api/m/owlery/mailbox'),
   outbox: (to?: string) =>
     call<{ letters: OutboxLetter[] }>(
@@ -3224,47 +2431,6 @@ export const api = {
       body: JSON.stringify({ entity_id }),
     }),
   trainingState: () => call<TrainingState>('/api/m/training/state'),
-  marginsBooks: () => call<{ books: MarginBook[] }>('/api/m/margins/books'),
-  marginsChapter: (book: string, chapter: number) =>
-    call<MarginChapter>(
-      `/api/m/margins/chapter/${encodeURIComponent(book)}/${chapter}`,
-    ),
-  marginsRecent: (limit = 20) =>
-    call<{ notes: MarginNote[] }>(`/api/m/margins/recent?limit=${limit}`),
-  writeMarginNote: (input: {
-    reference: string;
-    body: string;
-    prompted_by?: MarginPrompt | null;
-  }) =>
-    call<MarginNote>('/api/m/margins/notes', {
-      method: 'POST',
-      body: JSON.stringify(input),
-    }),
-  addMarginVersion: (id: string, body: string) =>
-    call<MarginNote>(
-      `/api/m/margins/notes/${encodeURIComponent(id)}/versions`,
-      { method: 'POST', body: JSON.stringify({ body }) },
-    ),
-  reactToMarginNote: (id: string, kind: MarginReactionKind) =>
-    call<MarginNote>(
-      `/api/m/margins/notes/${encodeURIComponent(id)}/react`,
-      { method: 'POST', body: JSON.stringify({ kind }) },
-    ),
-  replyToMarginNote: (id: string, body: string) =>
-    call<MarginNote>(
-      `/api/m/margins/notes/${encodeURIComponent(id)}/reply`,
-      { method: 'POST', body: JSON.stringify({ body }) },
-    ),
-  hideMarginNote: (id: string, reason: string) =>
-    call<MarginNote>(
-      `/api/m/margins/notes/${encodeURIComponent(id)}/hide`,
-      { method: 'POST', body: JSON.stringify({ reason }) },
-    ),
-  unhideMarginNote: (id: string) =>
-    call<MarginNote>(
-      `/api/m/margins/notes/${encodeURIComponent(id)}/unhide`,
-      { method: 'POST' },
-    ),
   tasksToday: () => call<TasksToday>('/api/m/tasks/today'),
   tasksRequest: <T,>(path: string, method='GET', body?: unknown) => call<T>(`/api/m/tasks${path}`, {method,...(body === undefined ? {} : {body:JSON.stringify(body)})}),
   async tasksAudio(path: string, signal: AbortSignal, wallSession?: string): Promise<Blob> {
@@ -3720,7 +2886,6 @@ export const api = {
         grocery?: GroceryPanelBlock;
         map?: MapPanelBlock;
         /** null whenever no plan is on the table, or the plan has finished. */
-        devotions?: DevotionsPanelBlock | null;
         calendar?: CalendarDayView;
         telly?: TellyPanelBlock;
         typing?: TypingPanelBlock;
@@ -3753,86 +2918,6 @@ export const api = {
         body: JSON.stringify({ text, duration_ms }),
       },
     ),
-  // ── The Daily Bread ──
-  // The family-facing name is The Daily Bread; the mount is `devotions`, frozen
-  // at first migration exactly as the Remembrall's is.
-  devotionsToday: () => call<DevotionToday>('/api/m/devotions/today'),
-  devotionDays: () => call<DevotionEarlierDays>('/api/m/devotions/days'),
-  devotionDay: (day: number) => call<DevotionTodayReading>(`/api/m/devotions/days/${day}`),
-  markDevotionDayRead: (day: number) => call<{ ok: true; marked: boolean }>(`/api/m/devotions/days/${day}/read`, { method: 'POST' }),
-  unmarkDevotionDayRead: (day: number) => call<{ ok: true; unmarked: boolean }>(`/api/m/devotions/days/${day}/read`, { method: 'DELETE' }),
-  devotionNarration: (day?: number) => call<DevotionNarration>(`/api/m/devotions/narration/today${day === undefined ? '' : `?day=${day}`}`),
-  makeDevotionNarration: (day?: number) => call<DevotionNarration>(`/api/m/devotions/narration/today${day === undefined ? '' : `?day=${day}`}`, { method: 'POST' }),
-  devotionNarrationSettings: () => call<DevotionNarrationSettings>('/api/m/devotions/narration/settings'),
-  setDevotionNarrationLimit: (monthly_chars: number | null) => call<DevotionNarrationSettings>('/api/m/devotions/narration/settings', { method: 'PUT', body: JSON.stringify({ monthly_chars }) }),
-  markDevotionRead: () =>
-    call<{ ok: true; marked: boolean }>('/api/m/devotions/read', { method: 'POST' }),
-  unmarkDevotionRead: () =>
-    call<{ ok: true; unmarked: boolean }>('/api/m/devotions/read', { method: 'DELETE' }),
-  devotionShelf: () => call<DevotionShelf>('/api/m/devotions/shelf'),
-  devotionPlan: (id: string) =>
-    call<DevotionPlanDetail>(`/api/m/devotions/plans/${encodeURIComponent(id)}`),
-  /** One day's readings in full — the Keeper's Read control, fetched on demand. */
-  devotionPlanDayText: (planId: string, day: number) =>
-    call<DevotionPlanDayText>(
-      `/api/m/devotions/plans/${encodeURIComponent(planId)}/days/${day}/text`,
-    ),
-  createDevotionPlan: (name: string, days: DevotionNewPlanDay[]) =>
-    call<{ id: string }>('/api/m/devotions/plans', {
-      method: 'POST',
-      body: JSON.stringify({ name, days }),
-    }),
-  patchDevotionDay: (planId: string, day: number, patch: DevotionDayPatch) =>
-    call<{ ok: true }>(
-      `/api/m/devotions/plans/${encodeURIComponent(planId)}/days/${day}`,
-      { method: 'PATCH', body: JSON.stringify(patch) },
-    ),
-  activateDevotionPlan: (planId: string, start?: DevotionStart) =>
-    call<{ ok: true; starts_tomorrow: boolean }>('/api/m/devotions/active', {
-      method: 'POST',
-      body: JSON.stringify({ plan_id: planId, ...(start ? { start } : {}) }),
-    }),
-  pauseDevotions: (paused: boolean) =>
-    call<{ ok: true }>('/api/m/devotions/active', {
-      method: 'POST',
-      body: JSON.stringify({ paused }),
-    }),
-  approveAllDevotionQuestions: (planId: string) =>
-    call<{ ok: true; sealed: number }>(
-      `/api/m/devotions/plans/${encodeURIComponent(planId)}/approve-all`,
-      { method: 'POST' },
-    ),
-  /**
-   * `day` seals the house's attention on ONE day; `days` widens the forward
-   * window. Neither is guessed — an empty body lets the server pick its own.
-   */
-  draftDevotionQuestions: (
-    planId: string,
-    opts?: { days?: number; day?: number },
-  ) =>
-    call<{
-      drafted: number;
-      outcome?: DevotionAiOutcome;
-      already?: { drafted: number; sealed: number };
-    }>(
-      `/api/m/devotions/plans/${encodeURIComponent(planId)}/draft-questions`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          ...(opts?.days ? { days: opts.days } : {}),
-          ...(opts?.day ? { day: opts.day } : {}),
-        }),
-      },
-    ),
-  askDevotionPlan: (brief: string, lengthDays?: number) =>
-    call<{ id?: string; outcome: DevotionAiOutcome }>('/api/m/devotions/plans/ai', {
-      method: 'POST',
-      body: JSON.stringify({
-        brief,
-        ...(lengthDays ? { length_days: lengthDays } : {}),
-      }),
-    }),
-
   // The family-facing name is The Remembrall. This machine-facing mount stays
   // `/api/m/scriptorium/*` because scopes, tokens, exports and audit history
   // all derive from the frozen module id.
@@ -4042,28 +3127,6 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  passage: (reference: string) =>
-    call<IlluminatorPassage>(
-      `/api/m/scriptorium/passage?ref=${encodeURIComponent(reference)}`,
-    ),
-  generateIlluminatorSet: (reference: string) =>
-    call<IlluminatorDraft>('/api/m/scriptorium/generate-set', {
-      method: 'POST',
-      body: JSON.stringify({ ref: reference }),
-    }),
-  updateIlluminatorDraft: (id: string, patch: IlluminatorDraftPatch) =>
-    call<IlluminatorDraft>(`/api/m/scriptorium/draft/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
-    }),
-  approveIlluminatorDraft: (id: string, userIds: string[]) =>
-    call<IlluminatorApproveResult>(
-      `/api/m/scriptorium/draft/${encodeURIComponent(id)}/approve`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ user_ids: userIds }),
-      },
-    ),
 
   /** Multipart, so it deliberately does not go through `call`. */
   async uploadMedia(file: File): Promise<MediaRow> {

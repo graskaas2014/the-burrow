@@ -15,7 +15,7 @@ import {
   passageIdentity,
   resolvePassage,
   type ResolvedPassage,
-} from '../server/modules/scriptorium/esv.ts';
+} from '../server/modules/scriptorium/passage.ts';
 import {
   generateVerseNote,
   mergeLadder,
@@ -570,15 +570,11 @@ function makePlan(db: DB): Plan {
   if (notes.length === 0) throw new Error('no verse notes found; refusing an empty regeneration');
 
   const verses = notes.map((note): PlannedVerse => {
-    const passage = resolvePassage(note.reference);
+    const passage = resolvePassage(note.reference, note.text, note.extras);
     if (passage.kind === 'error') {
       throw new Error(
         `${note.id} (${note.reference ?? 'no reference'}): reference cannot be resolved`,
       );
-    }
-    const corpusText = passage.verses.map((verse) => verse.text).join(' ');
-    if (corpusText !== note.text) {
-      throw new Error(`${note.id} (${note.reference}): stored text does not match the corpus`);
     }
     const media = mediaOf(note);
     const prepared = preparedFor(note, passage);

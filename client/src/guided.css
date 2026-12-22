@@ -1,4 +1,4 @@
-/* Guided scripture: cream work surface, ground ink on every surrounding line. */
+/* Guided practice: cream work surface, ground ink on every surrounding line. */
 .app.guided-review { min-height: 100dvh; color: var(--on-bg); }
 .guided-inner { width: 100%; max-width: 744px; margin: 0 auto; padding: 24px 32px 40px; }
 .guided-review .review-masthead { grid-template-columns: 48px minmax(0, 1fr) 48px; padding: 0; }
@@ -10,7 +10,7 @@
 .guided-card { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 32px; overflow-wrap: anywhere; }
 .guided-reference { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 18px; }
 .guided-instruction { font: 400 18px/1.4 var(--body); margin: 0 0 16px; }
-.guided-scripture { font: 400 28px/1.6 var(--display); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.guided-passage { font: 400 28px/1.6 var(--display); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .guided-blank { display: inline-block; border-bottom: 2px solid var(--accent); color: var(--accent-ink); min-width: 4ch; text-align: center; line-height: 1.15; font-family: var(--body); }
 .guided-answer-word { color: var(--accent-ink); text-decoration: underline; text-underline-offset: .2em; }
 .guided-support-label { font-size: 15px; margin: 0 0 12px; color: var(--ink-2); }
@@ -41,7 +41,7 @@
 @media (max-width: 639px) {
   .guided-inner { padding: 18px 16px 28px; }
   .guided-card { padding: 24px; }
-  .guided-scripture { font-size: 24px; }
+  .guided-passage { font-size: 24px; }
   .guided-actions { flex-direction: column; }
   .guided-button { width: 100%; }
   .guided-settings-form { flex-direction: column; align-items: stretch; }

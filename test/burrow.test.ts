@@ -14,7 +14,7 @@ import {
   restore,
 } from '../server/restore-drill.ts';
 import { localStamp, snapshot, tableNames } from '../server/snapshot.ts';
-import { FAMILY, parseCatechism, parseSections, seed, userId } from '../server/seed.ts';
+import { FAMILY, parseQuiz, parseSections, seed, userId } from '../server/seed.ts';
 import { setSecret } from '../server/auth.ts';
 import { rid, sha256 } from '../server/lib/ids.ts';
 import {
@@ -63,7 +63,6 @@ import {
   type LadderNote,
 } from '../server/modules/scriptorium/ladder.ts';
 import { generateVerseNote } from '../server/modules/scriptorium/generate.ts';
-import { resolvePassage } from '../server/modules/scriptorium/esv.ts';
 import { addGuidedRecords, GUIDED_TABLES } from './guided-records-fixture.ts';
 
 const ROOT = join(import.meta.dir, '..');
@@ -101,8 +100,6 @@ function preparedTestVerse(reference: string) {
   const verse = Number(reference.split(':').at(-1));
   return generateVerseNote({
     kind: 'ok',
-    book: 'Genesis',
-    chapter: 1,
     canonical: reference,
     verses: [{ n: verse, text: DESIGNED_TEST_VERSE }],
   });
@@ -113,7 +110,7 @@ function freshDb(): DB {
 }
 
 /**
- * Put this person on the CARD path only — the catechism, not the verses.
+ * Put this person on the CARD path only — the quiz, not the verses.
  *
  * tracked issue moved a verse onto its own scheduler: one row per (verse, person)
  * in `verse_state`, no `review_state` rows at all, and its own queue, ladder
@@ -1312,9 +1309,9 @@ describe('authoring', () => {
     expect(all.notes.length).toBe(12);
     expect(all.notes[0]).toHaveProperty('cards');
 
-    const hit = await (await app.fetch(req('/api/m/scriptorium/decks/family-verses/notes?q=shepherd', { cookie }))).json();
+    const hit = await (await app.fetch(req('/api/m/scriptorium/decks/family-verses/notes?q=willow', { cookie }))).json();
     expect(hit.notes.length).toBe(1);
-    expect(hit.notes[0].reference).toBe('Psalm 23:1-6');
+    expect(hit.notes[0].reference).toBe('The river');
 
     expect((await (await app.fetch(req('/api/m/scriptorium/decks/family-verses/notes?q=zzzznope', { cookie }))).json()).notes).toEqual([]);
   });
@@ -1616,21 +1613,19 @@ describe('seed', () => {
     for (const s of fromFile) expect(refs.has(s.heading)).toBe(true);
   });
 
-  test('ISC-59 the catechism parses to real questions, never silently to zero', () => {
-    const parsed = parseCatechism(readFileSync(join(ROOT, 'data', 'family-catechism.md'), 'utf8'));
+  test('ISC-59 the quiz parses to real questions, never silently to zero', () => {
+    const parsed = parseQuiz(readFileSync(join(ROOT, 'data', 'family-questions.md'), 'utf8'));
     expect(parsed.length).toBe(6);
-    expect(parsed[1]!.heading).toBe('What is the chief end of man?');
-    expect(parsed[1]!.body).toContain('glorify God');
+    expect(parsed[1]!.heading).toBe('What is the capital of Japan?');
+    expect(parsed[1]!.body).toContain('Tokyo');
   });
 
-  test('ISC-68 no scripture carries markdown or scraped page furniture', () => {
+  test('ISC-68 no poem carries markdown or scraped page furniture', () => {
     const sections = parseSections(readFileSync(join(ROOT, 'data', 'family-verses.md'), 'utf8'));
     expect(sections.length).toBeGreaterThan(10);
     const bad: string[] = [];
     for (const s of sections) {
       const hits: string[] = [];
-      // The vault marks Jesus's words in **bold**; that is an Obsidian rendering
-      // choice and a defect the moment it is read as scripture.
       if (/[*_`]/.test(s.body)) hits.push('emphasis');
       if (/\[\[|\]\(/.test(s.body)) hits.push('link');
       if (/\s#{2,}\s|^#/.test(s.body)) hits.push('heading');
@@ -1683,7 +1678,7 @@ describe('durability', () => {
     for (const table of GUIDED_TABLES) expect(guidedExport.tables[table].length).toBeGreaterThan(0);
 
     const verses = files.find((f) => f.path === 'scriptorium/family-verses.md')!.content!;
-    expect(verses).toContain('## Psalm 46:1');
+    expect(verses).toContain('## The river');
     expect(verses.split('\n## ').length - 1).toBeGreaterThan(10);
 
     const everything = files.map((f) => f.content).join('\n');

@@ -149,7 +149,7 @@ test('ISC-62: every real function allowlist entry is declared exactly once', () 
   const paths = [...new Bun.Glob('server/**/*.ts').scanSync('.')];
   expect(paths.length).toBeGreaterThan(0);
   const counts = paths.flatMap(path => Object.entries(sweep.guestFunctionCounts(path, readFileSync(path))));
-  expect(counts).toHaveLength(5);
+  expect(counts).toHaveLength(4);
   for (const [name, count] of counts) expect(count, name).toBe(1);
 });
 

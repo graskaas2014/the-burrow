@@ -196,7 +196,7 @@ export function fileCardKeys(file: DeckFile): Set<string> {
   return new Set(file.cards.map((c) => `${c.nid}:${c.ord}`));
 }
 
-/** The origin prefix a deck file's notes carry (`family-verses.apkg:<nid>`, `catechism.apkg:<nid>`). */
+/** The origin prefix a deck file's notes carry (`family-verses.apkg:<nid>`, `quiz.apkg:<nid>`). */
 export function deckFileKey(which: string): string {
   return `${which}.apkg`;
 }
@@ -421,7 +421,7 @@ export function importVerseDeck(
 }
 
 /**
- * A plain deck (the Catechism) from its deck file: every note in the order it
+ * A plain deck (the Quiz) from its deck file: every note in the order it
  * was added (Anki's note id is its creation instant), as its place. That is
  * the order the verses deck uses for its verses too. The file's own new-card
  * positions are not used: some of them were scattered by Anki's random

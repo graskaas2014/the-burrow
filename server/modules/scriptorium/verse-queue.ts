@@ -25,9 +25,9 @@ import { forgetGuidedPassage, invalidateGuidedTask } from './guided/lifecycle.ts
 import { guidedWaitingForParts } from './guided/store.ts';
 
 /**
- * THE VERSE PATH: what a day's scripture is, and what answering it does.
+ * THE VERSE PATH: what a day’s practice is, and what answering it does.
  *
- * `queue.ts` schedules CARDS and still does, for the catechism and the Japanese
+ * `queue.ts` schedules CARDS and still does, for the quiz and the Japanese
  * deck. This file schedules VERSES, which is the whole of tracked issue: one FSRS
  * schedule per (verse, person), a `level` saying how hard the next prompt is,
  * and a round-robin that never asks the same verse twice in a row while another
@@ -356,7 +356,7 @@ function servedRow(candidate: Candidate): VersePlanRow | null {
 }
 
 /**
- * Today's scripture, in order, for one person.
+ * Today's passages, in order, for one person.
  *
  * Returning verses first — promises already made — then verses she has met but
  * not finished, then her ration of new ones, and the gap rule over all of it.
@@ -417,7 +417,7 @@ export function planVerses(
   // Catch up first, and across EVERY deck. A deck session is a filtered view of
   // one day, so choosing the quiet deck must not turn "you are behind" into a
   // fresh-verse escape hatch — the same rule, and the same reason, as the card
-  // path's `withholdingFresh`: handing a child new scripture on top of a wall
+  // path's `withholdingFresh`: handing a child new passages on top of a wall
   // she has not cleared is the morning she closes the app.
   const behind = Math.max(0, all.filter(isReturning).length - Math.max(0, room));
   const allowance = behind > 0
@@ -474,7 +474,7 @@ export function planVerses(
  * Verses this person has already graded today.
  *
  * `planDay` asks BEFORE it plans either half, because the ceiling is one
- * budget: a morning spent on scripture is a morning spent, and the catechism
+ * budget: a morning spent on practice is a morning spent, and the quiz
  * does not get its own fresh sixty in the afternoon.
  */
 export function versesGradedToday(db: DB, userId: string, at: Date): number {

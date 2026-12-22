@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { CalendarDayView, CalendarEvent, DevotionsPanelBlock, GroceryPanelState } from '../client/src/api.ts';
+import type { CalendarDayView, CalendarEvent, GroceryPanelState } from '../client/src/api.ts';
 import { houseListBlocks, WallPost, type WallGroceryRead } from '../client/src/wall/views/WallDay.tsx';
 import { WallFit } from '../client/src/wall/views/WallFit.tsx';
 import { VerseCard } from '../client/src/wall/home/VerseCard.tsx';
@@ -51,7 +51,6 @@ describe('another day', () => {
           { id: 'u-nora', name: 'Nora', glyph: '🦊', items: [{ id: 't1', name: 'Feed the dogs', picture: '🐕', part: 'morning', done: true, flame: false, your_turn: false } as never] },
         ],
       },
-      devotions: { plan: 'Gospel of John', day: 3, of: 21, display: 'Acts 16', question: 'Who came by night?', faces: [{ id: 'u-nora', name: 'Nora', glyph: '🦊', read: true }], paused: false },
       scriptorium: { people: [], verse: { reference: 'John 3:16', text: 'For God so loved the world.' } },
       grocery: { needs: 2 },
       pensieve: {
@@ -214,23 +213,6 @@ describe('a voice letter to everyone', () => {
     const html = post('Pancakes at eight!');
     expect(html).toContain('Pancakes at eight!');
     expect(html).not.toContain('A voice letter');
-  });
-});
-
-describe('paused', () => {
-  test('paused: while the reading plan is paused, Today\'s Bread marks nobody as not having read', () => {
-    const bread: DevotionsPanelBlock = {
-      plan: 'Acts', day: 16, of: 28, display: 'Acts 16', question: null, paused: true,
-      faces: [
-        { id: 'u1', name: 'Maya', glyph: '🦊', read: true },
-        { id: 'u2', name: 'Leo', glyph: '🐢', read: false },
-        { id: 'u3', name: 'Nora', glyph: '🐝', read: false },
-      ],
-    };
-    const html = renderToStaticMarkup(createElement(VerseCard, { verse: { reference: 'John 3:16', text: 'For God so loved the world.' }, bread }));
-    expect(html).toContain('Paused');
-    expect(html).not.toContain('has not read yet');
-    expect(html).not.toContain('data-read="false"');
   });
 });
 

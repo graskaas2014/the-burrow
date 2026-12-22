@@ -9,8 +9,6 @@ import type {
   CalendarFeed,
   CalendarPill,
   CopyworkPanelAssignment,
-  DevotionsPanelBlock,
-  DevotionsWidget,
   SchoolWidget,
 } from '../client/src/api.ts';
 import { readdirSync } from 'node:fs';
@@ -25,7 +23,7 @@ import {
 } from '../client/src/screens/CalendarToday.tsx';
 import { HomeHouse, HomeUpNext, HomeYoursToday } from '../client/src/screens/Home.tsx';
 import { planDay } from '../client/src/home-plan.ts';
-import { BreadPanelSection, QuillPanelRows } from '../client/src/screens/Panel.tsx';
+import { QuillPanelRows } from '../client/src/screens/Panel.tsx';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -190,15 +188,6 @@ function panelHtml(block: CalendarDayView | null, now: Date = NOW): string {
   );
 }
 
-const BREAD_WIDGET: DevotionsWidget = {
-  plan: 'A Proverb a Day',
-  display: 'Proverbs 3',
-  day: 3,
-  of: 31,
-  read: false,
-  finished: false,
-};
-
 const SCHOOL_WIDGET: SchoolWidget = {
   enabled: true,
   admin: false,
@@ -212,16 +201,6 @@ const QUILL_ASSIGNMENT: CopyworkPanelAssignment = {
   glyph: 'A',
   reps_done: 1,
   reps_assigned: 3,
-};
-
-const BREAD_PANEL_BLOCK: DevotionsPanelBlock = {
-  plan: 'A Proverb a Day',
-  day: 3,
-  of: 31,
-  display: 'Proverbs 3',
-  question: 'What did you notice?',
-  faces: [],
-  paused: false,
 };
 
 /** Every colour-bearing rule this stylesheet owns, so the sweep cannot pass on nothing. */
@@ -430,7 +409,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
       const plan = planDay({
         role: 'member',
         userId: 'usr_leo',
-        widgets: { devotions: BREAD_WIDGET, school: SCHOOL_WIDGET, ...(calendar ? { calendar } : {}) },
+        widgets: { school: SCHOOL_WIDGET, ...(calendar ? { calendar } : {}) },
         school: null,
         now: new Date(2026, 7, 28, 14, 44),
       });
@@ -462,10 +441,6 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
         key: 'quill',
         assignments: [QUILL_ASSIGNMENT],
       }),
-      createElement(BreadPanelSection, {
-        key: 'bread',
-        bread: BREAD_PANEL_BLOCK,
-      }),
     ];
     const panelWithout = renderToStaticMarkup(
       createElement(Fragment, null, ...otherPanelSections),
@@ -485,7 +460,6 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
 
     expect(homeWithout.length).toBeGreaterThan(0);
     expect(panelWithout.length).toBeGreaterThan(0);
-    expect(homeWithout).toContain('Read Proverbs 3');
     expect(homeWithout).toContain('Narration');
     expect(homeWithout).not.toContain('data-href="/calendar"');
     // With the calendar present the other lines are untouched; the day is added after them.
@@ -493,7 +467,6 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     expect(withCalendar.startsWith(homeWithout)).toBe(true);
     expect(withCalendar.slice(homeWithout.length)).toContain('data-href="/calendar"');
     expect(panelWithout).toContain('The Quill');
-    expect(panelWithout).toContain('Today&#x27;s bread');
     expect(homeWithAbsentCalendar).toBe(homeWithout);
     expect(panelWithAbsentCalendar).toBe(panelWithout);
   });

@@ -148,7 +148,7 @@ function populateStudy(db: DB, exportDir: string, { marker = true } = {}): Study
   setPersonLimit(db, { deckId: verses.id, userId: GRANDMA, newPerDay: 1, setBy: alex, at: AT });
 
   const psalm = insertVerse(db, {
-    deckId: verses.id, reference: 'Psalms 23:1', text: 'The LORD is my shepherd; I shall not want.',
+    deckId: verses.id, reference: 'Psalm 23:1', text: 'The LORD is my shepherd; I shall not want.',
     position: 0, status: 'live', source: 'family-verses.apkg', createdBy: alex, at: AT,
   });
   const john = insertVerse(db, {
@@ -538,7 +538,7 @@ test('the study export holds exactly its named files, one deck file per deck, an
   ]);
   const page = readFileSync(join(dir, 'scriptorium/study/family-verses.md'), 'utf8');
   expect(page).toContain('# Family Verses');
-  expect(page).toContain('## Psalms 23:1');
+  expect(page).toContain('## Psalm 23:1');
   expect(page).toContain('The LORD is my shepherd; I shall not want.');
   expect(page).toContain('shepherd "quoted" second line');
   // People go out by name, never by id, and nothing secret goes out at all.

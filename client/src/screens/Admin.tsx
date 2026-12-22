@@ -68,7 +68,7 @@ const AREAS: { id: AdminView; label: string; note: string }[] = [
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /**
- * `/admin#bread` opens on the bread pane. Only an area that exists is honoured;
+ * `/admin#memory` opens on the memory pane. Only an area that exists is honoured;
  * anything else lands where the desk has always opened.
  */
 export function adminViewFromHash(hash: string): AdminView {
@@ -1109,7 +1109,7 @@ export function PersonFields({
               <option value="admin">Keeper</option>
             </select>
           </Field>
-          <Field label="Prayed for as">
+          <Field label="Pronouns">
             <select value={value.pronoun} onChange={(event) => onChange('pronoun', event.currentTarget.value as PersonForm['pronoun'])}>
               <option value="her">her (she)</option>
               <option value="him">him (he)</option>
@@ -1462,7 +1462,7 @@ function RemembrallArea() {
             How many verses she may MEET for the first time today. It lives here,
             beside the gate, because it is the same kind of choice and a
             grown-up's for the same reason: it is not a comfort setting, it is
-            how much scripture a child is handed. Zero is legitimate — a
+            how much material a child is handed. Zero is legitimate — a
             fortnight away, or a hard week. The server refuses it from anyone
             who is not a grown-up.
           */}
@@ -1824,7 +1824,7 @@ function IlluminatorAdminBlock() {
     <div className="card ad-card ad-dials ad-illuminator">
       <div className="ad-card-title">
         <div>
-          <p className="label">The Illuminator</p>
+          <p className="label">Card illustrations</p>
           <h2>Today&apos;s painting desk</h2>
         </div>
       </div>

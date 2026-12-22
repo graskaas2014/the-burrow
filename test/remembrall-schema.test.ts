@@ -416,7 +416,7 @@ describe('the store', () => {
     const deck = insertDeck(db, { name: 'Family Verses', kind: 'verses', sort: 0, createdBy: alex, at: '2026-11-14T09:00:00.000Z' });
     expect(deck.id.startsWith('deck_')).toBe(true);
     const verse = insertVerse(db, {
-      deckId: deck.id, reference: 'Psalms 46:10', text: 'Be still, and know that I am God.',
+      deckId: deck.id, reference: 'Psalm  46:10', text: 'Be still, and know that I am God.',
       position: 0, status: 'live', source: 'family-verses.apkg', createdBy: alex, at: '2026-11-14T09:00:00.000Z',
     });
     expect(verse.reference_key).toBe('Psalm 46:10');
@@ -526,7 +526,7 @@ describe('the store', () => {
     expect(getPersonLimit(db, deck.id, nora)).toBeNull();
 
     expect(verseByReference(db, deck.id, 'Psalm 46:10')!.id).toBe(verse.id);
-    expect(referenceKey('Psalms 46 : 10')).toBe('Psalm 46 : 10');
+    expect(referenceKey('Psalm  46 : 10')).toBe('Psalm 46 : 10');
     expect(referenceKey('Romans 8:1 – 2')).toBe('Romans 8:1-2');
     const later = insertVerse(db, {
       deckId: deck.id, reference: 'John 1:12', text: 'But as many as received him…', position: 1,

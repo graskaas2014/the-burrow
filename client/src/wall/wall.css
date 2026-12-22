@@ -365,36 +365,12 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-photo-open:disabled { cursor: default; }
 .wall-photo-open:disabled .wall-photo-word { visibility: hidden; }
 
-/* ---------- this week: the verse and Today's Bread ---------- */
+/* ---------- this week: the verse ---------- */
 .wall-verse { left: 1340px; top: 560px; width: 536px; height: 280px; padding: 22px 28px; display: flex; flex-direction: column; }
 .wall-v { flex: 1; min-height: 0; margin-top: 6px; overflow: hidden; font-size: 26px; line-height: 1.26; font-style: italic; }
 .wall-v[data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; }
 .wall-v-none { font-style: normal; color: var(--ink-2); }
-.wall-bread {
-  flex: none; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; padding-top: 8px;
-  border-top: 1.5px solid var(--surface-3);
-}
-/* Its name and the day's reading share one line the card's full width; a reading too long for it
-   takes a second line rather than an ellipsis, and the verse above is fitted again (breadLayoutKey).
-   It never takes a third: past two whole lines it ends in an ellipsis, so the readers' row under it is
-   always in the card. Its lines are 25 px, as tall as the glyphs of either face (the Mac's Iowan reaches
-   24.7 px), so its own clip never cuts a letter of the two it shows. */
-.wall-bread-head { margin: 0; display: flex; align-items: baseline; gap: 12px; font-size: 20px; line-height: 1.1; color: var(--ink-2); }
-.wall-bread-head b { flex: none; font-weight: 600; color: var(--ink); }
-.wall-bread-head > span {
-  min-width: 0; overflow-wrap: anywhere; line-height: 1.25;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-}
-.wall-faces { min-width: 0; display: flex; gap: 4px; }
-.wall-face { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.wall-face-mark {
-  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line-soft); background: var(--surface-2);
-  display: grid; place-items: center; font-size: 22px; font-weight: 700; color: var(--ink-2);
-}
-.wall-face[data-read="true"] .wall-face-mark { background: var(--accent); border-color: var(--line); color: var(--surface); }
 .wall-tick { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-.wall-face-name { max-width: 100%; font-size: 20px; line-height: 1.1; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wall-face[data-read="true"] .wall-face-name { color: var(--ink); font-weight: 600; }
 .wall-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- the dock ---------- */

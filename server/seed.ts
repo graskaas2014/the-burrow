@@ -52,7 +52,7 @@ export function familyConfigPath(): string {
 }
 
 const VERSES = join(repoRoot(), 'data', 'family-verses.md');
-const CATECHISM = join(repoRoot(), 'data', 'family-catechism.md');
+const QUESTIONS = join(repoRoot(), 'data', 'family-questions.md');
 
 export type SeedUser = {
   name: string;
@@ -204,11 +204,11 @@ export function parseSections(markdown: string, allowEmptyHeading = false): { he
 }
 
 /**
- * The catechism file writes its questions as `**1. Question?**`, not `## `.
+ * The questions file writes its questions as `**1. Question?**`, not `## `.
  * A single shared parser returned zero for it and the zero was swallowed by a
  * catch meant for a missing file — so both got their own handling.
  */
-export function parseCatechism(markdown: string): { heading: string; body: string }[] {
+export function parseQuiz(markdown: string): { heading: string; body: string }[] {
   // A capturing split yields [prefix, q1, body1, q2, body2, …].
   const parts = markdown.split(/^\*\*\s*(?:\d+\.\s*)?(.+?)\s*\*\*\s*$/gm);
   const out: { heading: string; body: string }[] = [];
@@ -220,7 +220,7 @@ export function parseCatechism(markdown: string): { heading: string; body: strin
   return out;
 }
 
-export function seedContent(db: DB): { verses: number; catechism: number } {
+export function seedContent(db: DB): { verses: number; questions: number } {
   const members = readFamilyConfig().members;
   const verseDeck = upsertDeck(
     db,
@@ -238,32 +238,32 @@ export function seedContent(db: DB): { verses: number; catechism: number } {
     });
   });
 
-  // The catechism file may legitimately be absent. It may NOT be present and
+  // The questions file may legitimately be absent. It may NOT be present and
   // silently parse to nothing — that swallowed a real bug the first time.
-  let catechism = 0;
-  let catechismRaw: string | null = null;
+  let questions = 0;
+  let questionsRaw: string | null = null;
   try {
-    catechismRaw = readFileSync(CATECHISM, 'utf8');
+    questionsRaw = readFileSync(QUESTIONS, 'utf8');
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
   }
-  if (catechismRaw !== null) {
-    const qs = parseCatechism(catechismRaw);
+  if (questionsRaw !== null) {
+    const qs = parseQuiz(questionsRaw);
     if (qs.length === 0) {
-      throw new Error(`${CATECHISM} exists but no questions parsed out of it — check the format`);
+      throw new Error(`${QUESTIONS} exists but no questions parsed out of it — check the format`);
     }
-    const catDeck = upsertDeck(db, 'Catechism', 'Questions and answers.');
+    const quizDeck = upsertDeck(db, 'Quiz', 'Questions and answers.');
     qs.forEach((s, i) => {
-      upsertNote(db, catDeck, {
+      upsertNote(db, quizDeck, {
         prompt: s.heading,
         text: s.body.replace(/\s+/g, ' ').trim(),
         kind: 'basic',
-        source: 'family-catechism.md',
+        source: 'family-questions.md',
         sort: i,
       });
-      catechism++;
+      questions++;
     });
-    for (const u of members.filter((f) => f.deck)) addMember(db, catDeck, userId(u.name));
+    for (const u of members.filter((f) => f.deck)) addMember(db, quizDeck, userId(u.name));
   }
 
   for (const u of members.filter((f) => f.deck)) {
@@ -272,10 +272,10 @@ export function seedContent(db: DB): { verses: number; catechism: number } {
     ensureVerseStates(db, userId(u.name));
   }
 
-  return { verses: sections.length, catechism };
+  return { verses: sections.length, questions };
 }
 
-export function seed(db: DB): { verses: number; catechism: number } {
+export function seed(db: DB): { verses: number; questions: number } {
   seedUsers(db);
   return seedContent(db);
 }
@@ -376,7 +376,7 @@ if (import.meta.main) {
   const counts = seed(db);
   const issued = await issueSecrets(db);
 
-  console.log(`Seeded ${members.length} people, ${counts.verses} verses, ${counts.catechism} catechism questions.`);
+  console.log(`Seeded ${members.length} people, ${counts.verses} verses, ${counts.questions} quiz questions.`);
   const cards = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM cards').get()?.n ?? 0;
   const states = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM review_state').get()?.n ?? 0;
   console.log(`${cards} shared cards → ${states} personal review states.`);

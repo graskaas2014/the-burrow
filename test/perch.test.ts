@@ -90,13 +90,12 @@ afterAll(() => {
 });
 
 describe('the Perch watermark and routes', () => {
-  test('the watermark has four named channels and rejects every other one', () => {
+  test('the watermark has two named channels and rejects every other one', () => {
     const db = freshDb();
     const at = new Date('2026-07-27T17:00:00.000Z');
-    markSeen(db, userId('Nora'), 'prayer', at);
     markSeen(db, userId('Nora'), 'letters', at);
     markSeen(db, userId('Nora'), 'copywork', at);
-    markSeen(db, userId('Nora'), 'prayer', new Date(at.getTime() + 1_000));
+    markSeen(db, userId('Nora'), 'letters', new Date(at.getTime() + 1_000));
 
     expect(
       db
@@ -106,11 +105,10 @@ describe('the Perch watermark and routes', () => {
         .all(userId('Nora')),
     ).toEqual([
       { channel: 'copywork', seen_at: at.toISOString() },
-      { channel: 'letters', seen_at: at.toISOString() },
-      { channel: 'prayer', seen_at: new Date(at.getTime() + 1_000).toISOString() },
+      { channel: 'letters', seen_at: new Date(at.getTime() + 1_000).toISOString() },
     ]);
     expect(() => markSeen(db, userId('Nora'), 'yesterday', at)).toThrow(
-      'channel must be prayer, letters, copywork, or devotions',
+      'channel must be letters or copywork',
     );
   });
 
@@ -120,19 +118,19 @@ describe('the Perch watermark and routes', () => {
     const pinned = await app.fetch(
       req(`/api/perch?user=${encodeURIComponent(userId('Alex'))}`, { cookie: noraCookie }),
     );
-    expect(((await pinned.json()) as { prayers: { count: number } }).prayers.count).toBe(0);
+    expect(((await pinned.json()) as { copywork: { count: number } }).copywork.count).toBe(0);
     const pinnedWrite = await app.fetch(
       req(`/api/perch/seen?user=${encodeURIComponent(userId('Alex'))}`, {
         method: 'POST',
         cookie: noraCookie,
-        body: { channel: 'prayer' },
+        body: { channel: 'letters' },
       }),
     );
     expect(pinnedWrite.status).toBe(200);
     expect(
       app.db
         .query<{ user_id: string }, []>(
-          "SELECT user_id FROM bell_seen WHERE channel = 'prayer'",
+          "SELECT user_id FROM bell_seen WHERE channel = 'letters'",
         )
         .all()
         .map((row) => row.user_id),
@@ -159,14 +157,14 @@ describe('the Perch watermark and routes', () => {
       req(`/api/perch/seen?user=${encodeURIComponent(userId('Nora'))}`, {
         method: 'POST',
         bearer,
-        body: { channel: 'prayer' },
+        body: { channel: 'letters' },
       }),
     );
     expect(seen.status).toBe(200);
     expect(
       app.db
         .query<{ n: number }, [string]>(
-          "SELECT COUNT(*) AS n FROM bell_seen WHERE user_id = ? AND channel = 'prayer'",
+          "SELECT COUNT(*) AS n FROM bell_seen WHERE user_id = ? AND channel = 'letters'",
         )
         .get(userId('Nora'))!.n,
     ).toBe(1);
@@ -187,7 +185,7 @@ describe('the Perch watermark and routes', () => {
           req(`/api/perch/seen?user=${target}`, {
             method: 'POST',
             bearer: readOnly,
-            body: { channel: 'prayer' },
+            body: { channel: 'letters' },
           }),
         )
       ).status,
@@ -201,7 +199,7 @@ describe('the Perch watermark and routes', () => {
           req(`/api/perch/seen?user=${target}`, {
             method: 'POST',
             bearer: writeOnly,
-            body: { channel: 'prayer' },
+            body: { channel: 'letters' },
           }),
         )
       ).status,
@@ -226,16 +224,12 @@ describe('the Perch letter half and schema', () => {
 
     expect(perchFor(db, recipient, at)).toEqual({
       letters: 1,
-      prayers: { count: 0, fresh: false },
       copywork: { count: 0, fresh: false },
-      devotions: { count: 0, fresh: false },
     });
     openLetter(db, recipient, letter, at);
     expect(perchFor(db, recipient, at)).toEqual({
       letters: 0,
-      prayers: { count: 0, fresh: false },
       copywork: { count: 0, fresh: false },
-      devotions: { count: 0, fresh: false },
     });
   });
 
@@ -393,7 +387,7 @@ describe('the Perch letter half and schema', () => {
     ]);
     expect(NOT_IN_THE_EXPORT.bell_seen).toContain('transient read-position state');
     expect(Object.keys(NOT_IN_THE_EXPORT).length).toBeGreaterThan(0);
-    markSeen(db, userId('Nora'), 'prayer');
+    markSeen(db, userId('Nora'), 'letters');
     expect(
       db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM bell_seen').get()!.n,
     ).toBeGreaterThan(0);

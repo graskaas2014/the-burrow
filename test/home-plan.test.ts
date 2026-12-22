@@ -11,9 +11,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, test } from 'bun:test';
 import type {
-  DevotionToday,
   SchoolState,
-  DevotionsWidget,
   HomeWidgets,
   ScriptoriumWidget,
   TellyState,
@@ -27,13 +25,12 @@ import {
   isYoungReader,
   joinWords,
   planDay,
-  readTogether,
   type DayPlan,
   type HomeItem,
 } from '../client/src/home-plan.ts';
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { Person, PrayerWidget } from '../client/src/api.ts';
+import type { Person } from '../client/src/api.ts';
 import { element, mounted } from './fixtures/prayer-session-harness.ts';
 
 /** Saturday 26 September 2026, 8:00 in the morning, local time. */
@@ -42,21 +39,12 @@ const MORNING = new Date(2026, 8, 26, 8, 0);
 const SCHOOL_MORNING = new Date(2026, 8, 25, 8, 0);
 const EVENING = new Date(2026, 8, 26, 19, 0);
 
-const READING: DevotionsWidget = {
-  plan: 'A Proverb a Day',
-  day: 27,
-  of: 31,
-  finished: false,
-  display: 'Proverbs 27',
-  read: false,
-};
-
 const VERSES: ScriptoriumWidget = {
   due: 30,
   mastered: 12,
   studied_today: { reviews: 0, minutes: 0 },
   decks: [
-    { id: 'd1', name: 'Catechism', due: 18, fresh: 0 },
+    { id: 'd1', name: 'Quiz', due: 18, fresh: 0 },
     { id: 'd2', name: 'Family Verses', due: 12, fresh: 2 },
     { id: 'd3', name: 'Japanese', due: 0, fresh: 5 },
   ],
@@ -90,56 +78,28 @@ function words(day: DayPlan): string {
 }
 
 describe('ISC-11 one Up next: the first unfinished thing today', () => {
-  test("Alex's morning: the reading is up next, with who else has read it", () => {
-    const bread: DevotionToday = {
-      plan: { id: 'p', name: 'A Proverb a Day', source: 'bundled' },
-      day: 27, of: 31, finished: false, paused: false, refs: [], question: null, thought: null,
-      read: false, problem: false,
-      faces: [
-        { id: 'u_alex', name: 'Alex', glyph: 'C', read: false },
-        { id: 'u_sam', name: 'Sam', glyph: 'A', read: true },
-        { id: 'u_nora', name: 'Nora', glyph: 'M', read: true },
-      ],
-    };
-    const day = planDay({
-      role: 'admin', userId: 'u_alex', now: MORNING, bread,
-      widgets: { devotions: READING, scriptorium: VERSES, prayer: { carrying: 7, today: { dealt: false, cards: 0, prayed: 0, done: false } } },
-    });
-
-    expect(day.next?.key).toBe('bread');
-    expect(day.next?.title).toBe('Read Proverbs 27');
-    expect(day.next?.meta).toBe('A Proverb a Day · day 27 of 31');
-    expect(day.next?.href).toBe('/bread');
-    expect(day.next?.cta).toBe('Begin reading');
-    expect(day.next?.note).toBe('Sam and Nora have read it today.');
-    expect(keys(day.today)).toEqual(['verses', 'prayer']);
-    expect(day.today[0]!.meta).toBe('30 waiting · Catechism and Family Verses');
-    expect(day.toGo).toBe(3);
-  });
-
-  test('once the reading is read, the next unfinished thing takes the card', () => {
-    const day = plan({ devotions: { ...READING, read: true }, scriptorium: VERSES, prayer: { carrying: 7, today: { dealt: false, cards: 0, prayed: 0, done: false } } });
+  test('the next unfinished thing takes the card', () => {
+    const day = plan({ scriptorium: VERSES });
     expect(day.next?.key).toBe('verses');
     // Three decks: the button opens the picker, not everything (2026-11-12).
     expect(day.next?.href).toBe('/remembrall');
     expect(day.next?.cta).toBe('Choose what to study');
-    const single = plan({ devotions: { ...READING, read: true }, scriptorium: { ...VERSES, decks: [VERSES.decks[0]!] } });
+    const single = plan({ scriptorium: { ...VERSES, decks: [VERSES.decks[0]!] } });
     expect(single.next?.href).toBe('/review');
     expect(single.next?.cta).toBe('Begin');
-    expect(keys(day.done)).toEqual(['bread']);
-    expect(keys(day.today)).toEqual(['prayer']);
+    expect(keys(day.done)).toEqual([]);
+    expect(keys(day.today)).toEqual([]);
   });
 
   test('nothing left to do: no Up next, and the done list carries the day', () => {
     const day = plan({
-      devotions: { ...READING, read: true },
       scriptorium: { ...VERSES, due: 0, studied_today: { reviews: 30, minutes: 12 } },
     });
     expect(day.next).toBeNull();
     expect(day.toGo).toBe(0);
-    expect(keys(day.done)).toEqual(['bread', 'verses']);
-    expect(day.done[1]!.meta).toBe('30 reviewed');
-    expect(doneLine(day.done)).toBe('Your reading and your verses are done.');
+    expect(keys(day.done)).toEqual(['verses']);
+    expect(day.done[0]!.meta).toBe('30 reviewed');
+    expect(doneLine(day.done)).toBe('Your verses are done.');
   });
 
   test("a guest's empty payload plans an empty day and throws nothing", () => {
@@ -153,16 +113,15 @@ describe('ISC-12 Yours today: only what needs her, morning before evening', () =
     // A school day, so the narration line is asked and takes its place in the order.
     const day = plan(
       {
-        devotions: READING,
         owlery: { sealed: 1 },
         scriptorium: { ...VERSES, due: 21 },
         school: { enabled: true, admin: false, latest_grade: null },
       },
       { school: null, now: SCHOOL_MORNING },
     );
-    expect(keys([day.next, ...day.today])).toEqual(['bread', 'letters', 'verses', 'school']);
+    expect(keys([day.next, ...day.today])).toEqual(['letters', 'verses', 'school']);
     expect(words(day)).not.toMatch(/morning rooms|evening rooms|open my rooms/i);
-    const letter = day.today.find((item) => item.key === 'letters')!;
+    const letter = [day.next!, ...day.today].find((item) => item.key === 'letters')!;
     expect(letter.title).toBe('A letter is waiting for you');
     expect(letter.letter).toBe(true);
   });
@@ -182,18 +141,15 @@ describe('ISC-12 Yours today: only what needs her, morning before evening', () =
 
   test('a module with nothing for her says nothing at all', () => {
     const day = plan({
-      devotions: { plan: null },
       scriptorium: { ...VERSES, due: 0, studied_today: { reviews: 0, minutes: 0 } },
       owlery: { sealed: 0 },
       copywork: { assignments: [] },
-      prayer: { carrying: 0, today: { dealt: false, cards: 0, prayed: 0, done: false } },
       school: { enabled: false, admin: false, latest_grade: null },
       tasks: { day: '2026-10-24', current_part: 'morning', user_id: 'u', read_aloud: false, items: [] },
       map: { candles: 0, quiet: true },
       training: null,
       typing: { on_board: true, best_this_week: null, gain: null, status: 'none' },
       grocery: { needs: 4 },
-      margins: { this_week: 0, latest: null },
     });
     expect(day).toEqual({ next: null, today: [], invitations: [], done: [], keepers: [], toGo: 0 });
   });
@@ -201,8 +157,7 @@ describe('ISC-12 Yours today: only what needs her, morning before evening', () =
   test('the words the old home said and the new one never does, over a busy corpus', () => {
     const corpus: HomeWidgets[] = [
       { map: { candles: 0, quiet: true }, tasks: { day: '2026-10-24', current_part: 'morning', user_id: 'u', read_aloud: false, items: [] }, typing: { on_board: true, best_this_week: null, gain: null, status: 'none' } },
-      { devotions: READING, scriptorium: VERSES, prayer: { carrying: 7, today: { dealt: false, cards: 0, prayed: 0, done: false } }, owlery: { sealed: 3 }, grocery: { needs: 5 }, telly: TELLY_ON },
-      { devotions: { ...READING, finished: true } },
+      { scriptorium: VERSES, owlery: { sealed: 3 }, grocery: { needs: 5 }, telly: TELLY_ON },
     ];
     const said = corpus.flatMap((widgets) => (['admin', 'member'] as const).map((role) =>
       words(planDay({ role, userId: 'u', widgets, now: MORNING }))));
@@ -212,36 +167,9 @@ describe('ISC-12 Yours today: only what needs her, morning before evening', () =
     }
   });
 
-  test('prayer is pending before and during a stack, then done for grown-ups and children', () => {
-    for (const role of ['admin', 'member'] as const) {
-      const input = { role, userId: role === 'admin' ? 'u_alex' : 'u_nora', now: MORNING };
-      const widget = { carrying: 2, today: { dealt: false, cards: 4, prayed: 0, done: false } };
-      const before = planDay({ ...input, widgets: { prayer: widget } });
-      expect(before.next).toMatchObject({ key: 'prayer', title: 'Pray today', href: '/prayer/today', meta: '4 left · about five minutes' });
-      expect(before.toGo).toBe(1);
-      const during = planDay({ ...input, widgets: { prayer: { carrying: 2, today: { dealt: true, cards: 4, prayed: 1, done: false } } } });
-      expect((during.next ?? during.today[0])?.meta).toBe('3 left · about five minutes');
-      const almost = planDay({ ...input, widgets: { prayer: { carrying: 2, today: { dealt: true, cards: 4, prayed: 3, done: false } } } });
-      expect((almost.next ?? almost.today[0])?.meta).toBe('1 left · about five minutes');
-      expect(during.next).toMatchObject({ key: 'prayer', title: 'Pray today', href: '/prayer/today', meta: '3 left · about five minutes' });
-      expect(during.toGo).toBe(1);
-      const after = planDay({ ...input, widgets: { prayer: { carrying: 2, today: { dealt: true, cards: 4, prayed: 4, done: true } } } });
-      expect(after.next).toBeNull();
-      expect(after.done).toEqual([expect.objectContaining({ key: 'prayer', meta: 'Today’s prayers are done.' })]);
-      expect(after.toGo).toBe(0);
-      expect(planDay({ ...input, widgets: { prayer: { carrying: 0, today: { dealt: false, cards: 0, prayed: 0, done: false } } } }).done).toEqual([]);
-    }
-  });
 });
 
 describe('ISC-13 finished things fold into Done today', () => {
-  test('the reading leaves the list for Done today when read', () => {
-    const day = plan({ devotions: { ...READING, read: true } });
-    expect(day.next).toBeNull();
-    expect(keys(day.done)).toEqual(['bread']);
-    expect(doneLine(day.done)).toBe('Your reading is done.');
-  });
-
   test('a letter is never "done": reading is private, so it simply stops waiting', () => {
     expect(keys(plan({ owlery: { sealed: 0 } }).done)).toEqual([]);
     expect(keys(plan({ owlery: { sealed: 2 } }).done)).toEqual([]);
@@ -251,7 +179,6 @@ describe('ISC-13 finished things fold into Done today', () => {
 
 describe('ISC-14 For the Keepers: admins only, and only when a parent is needed', () => {
   const busy: HomeWidgets = {
-    devotions: { plan: null },
     grocery: { needs: 5 },
     school: {
       enabled: false, admin: true,
@@ -262,11 +189,11 @@ describe('ISC-14 For the Keepers: admins only, and only when a parent is needed'
 
   test('a Keeper sees each thing that needs a parent, in one list', () => {
     const day = planDay({ role: 'admin', userId: 'u_alex', widgets: busy, now: MORNING });
-    expect(keys(day.keepers)).toEqual(['keeper-bread', 'keeper-school', 'keeper-grocery', 'keeper-telly']);
-    expect(day.keepers.map((item) => item.href)).toEqual(['/admin#bread', '/school/keeper', '/grocery', '/telly/keeper']);
-    expect(day.keepers[1]!.meta).toBe('Maya’s narration came back B-. Have a look');
-    expect(day.keepers[2]!.meta).toBe('5 things on the list, ready to order');
-    expect(day.keepers[3]!.meta).toBe(TELLY_ON.line);
+    expect(keys(day.keepers)).toEqual(['keeper-school', 'keeper-grocery', 'keeper-telly']);
+    expect(day.keepers.map((item) => item.href)).toEqual(['/school/keeper', '/grocery', '/telly/keeper']);
+    expect(day.keepers[0]!.meta).toBe('Maya’s narration came back B-. Have a look');
+    expect(day.keepers[1]!.meta).toBe('5 things on the list, ready to order');
+    expect(day.keepers[2]!.meta).toBe(TELLY_ON.line);
   });
 
   test('members and guests never get the list, whatever the payload holds', () => {
@@ -279,7 +206,6 @@ describe('ISC-14 For the Keepers: admins only, and only when a parent is needed'
     const day = planDay({
       role: 'admin', userId: 'u_alex', now: MORNING,
       widgets: {
-        devotions: READING,
         grocery: { needs: 0 },
         school: { ...busy.school!, latest_grade: { ...busy.school!.latest_grade!, graded_at: '2026-09-20T12:00:00.000Z' } },
         telly: { ...TELLY_ON, now_playing: [] },
@@ -316,21 +242,6 @@ describe('ISC-14 For the Keepers: admins only, and only when a parent is needed'
   test('ISC-3: Keeper Desk includes a link to /wall-settings', () => {
     const adminSrc = readFileSync(new URL('../client/src/screens/Admin.tsx', import.meta.url), 'utf8');
     expect(adminSrc).toContain('<a className="cta quiet" href="/wall-settings">The kitchen wall</a>');
-  });
-});
-
-describe('ISC-16 read together: faces only when there is a reading today', () => {
-  const faces = [{ id: 'u', name: 'Leo', glyph: 'A', read: true }];
-  test('a reading day hands back its faces; no plan, pending or finished hands back nothing', () => {
-    const reading = {
-      plan: { id: 'p', name: 'P', source: 'bundled' }, day: 1, of: 2, finished: false, paused: false,
-      refs: [], question: null, thought: null, read: false, faces, problem: false,
-    } as DevotionToday;
-    expect(readTogether(reading)).toEqual(faces);
-    expect(readTogether({ plan: null, faces })).toBeNull();
-    expect(readTogether({ plan: { id: 'p', name: 'P', source: 'bundled' }, of: 2, starts_tomorrow: true, paused: false, faces, read: false } as DevotionToday)).toBeNull();
-    expect(readTogether({ plan: { id: 'p', name: 'P', source: 'bundled' }, day: 2, of: 2, finished: true, paused: false, read: false, faces } as DevotionToday)).toBeNull();
-    expect(readTogether(null)).toBeNull();
   });
 });
 
@@ -379,10 +290,10 @@ describe('narration is asked on school days only (Alex, 2026-09-26)', () => {
     }
     // With other work on a Saturday, the order simply has no narration in it.
     const busy = plan(
-      { devotions: READING, scriptorium: VERSES, school: STUDENT },
+      { scriptorium: VERSES, school: STUDENT },
       { school: empty, now: MORNING },
     );
-    expect(keys([busy.next, ...busy.today])).toEqual(['bread', 'verses']);
+    expect(keys([busy.next, ...busy.today])).toEqual(['verses']);
   });
 
   test('a narration handed in on a weekend still shows as done today', () => {
@@ -455,7 +366,7 @@ test('a recitation with parts waiting keeps the verses line after the shared day
     { id: 'd1', name: 'Family Verses', due: 0, fresh: 0, guided: 0 },
     { id: 'd2', name: 'Recitation', due: 0, fresh: 0, guided: 1 },
   ] };
-  const day = plan({ devotions: { ...READING, read: true }, scriptorium: spent });
+  const day = plan({ scriptorium: spent });
   expect(day.next?.key).toBe('verses');
   expect(day.next?.meta).toBe('1 waiting · Recitation');
   expect(day.next?.href).toBe('/remembrall');

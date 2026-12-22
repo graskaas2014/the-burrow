@@ -19,7 +19,7 @@ import { inflateRawSync } from 'node:zlib';
  * - newer (`Family Verses.apkg`, 2024): `collection.anki21b` (zstd), note types,
  *   fields and templates as tables with protobuf configs, a zstd protobuf
  *   `media` map, every media entry zstd-compressed;
- * - older (`Catechism.apkg`, 2023): `collection.anki21` plain, note types as
+ * - older (`Quiz.apkg`, 2023): `collection.anki21` plain, note types as
  *   JSON in `col.models`, a JSON `media` map, media stored raw.
  */
 

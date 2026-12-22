@@ -231,7 +231,7 @@ if (scenario === 'plays') {
 } else if (scenario === 'excluded') {
   // Alex's pick, Fade in, through the real exclusions (ISC-57), leaving and entering.
   const cases: Record<string, string | null> = {};
-  for (const [from, to] of [['/', '/owlery'], ['/', '/review'], ['/review', '/'], ['/', '/prayer/today'], ['/prayer/today', '/prayer'],
+  for (const [from, to] of [['/', '/owlery'], ['/', '/review'], ['/review', '/'],
     ['/', '/videos'], ['/videos', '/'], ['/', '/videos/shelf'], ['/', '/panel'], ['/panel/tasks', '/panel'], ['/typing', '/tasks']] as const) {
     page.path = from;
     commit();

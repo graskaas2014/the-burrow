@@ -18,7 +18,7 @@ const KINDS: { id: NoteKind; label: string; blurb: string }[] = [
   { id: 'basic', label: 'Basic', blurb: 'a question on the front, an answer on the back' },
   { id: 'basic_reversed', label: 'Both ways', blurb: 'asks it forwards and backwards — two cards' },
   { id: 'cloze', label: 'Fill the blank', blurb: 'hide a word inside a sentence' },
-  { id: 'verse', label: 'Verse', blurb: 'scripture — reference, text, and blanks made for you' },
+  { id: 'verse', label: 'Verse', blurb: 'poetry — reference, text, and blanks made for you' },
 ];
 
 type MediaFace = 'front' | 'back';
@@ -314,7 +314,7 @@ export function NoteEditor({
                 style={{ marginTop: 0 }}
                 value={kind === 'verse' ? reference : prompt}
                 onChange={(e) => (kind === 'verse' ? setReference(e.target.value) : setPrompt(e.target.value))}
-                placeholder={kind === 'verse' ? 'Psalm 46:10' : 'the question'}
+                placeholder={kind === 'verse' ? 'The river' : 'the question'}
               />
             </>
           ) : null}
@@ -337,7 +337,7 @@ export function NoteEditor({
             rows={kind === 'cloze' || kind === 'verse' ? 5 : 3}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={kind === 'cloze' ? 'Be still, and know that I am God.' : 'the answer'}
+            placeholder={kind === 'cloze' ? 'The river flows into the sea.' : 'the answer'}
           />
 
           {kind === 'cloze' ? (

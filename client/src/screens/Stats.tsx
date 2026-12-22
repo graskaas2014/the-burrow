@@ -45,7 +45,7 @@ export function Stats({ me }: { me: Person }) {
 
   if (!data || !prefs) {
     return (
-      <div className="touch scripture-page stats-page">
+      <div className="touch memory-page stats-page">
         <Masthead title="How it is going" sub="counting" />
       </div>
     );
@@ -57,7 +57,7 @@ export function Stats({ me }: { me: Person }) {
   const minutes = effort.reduce((a, e) => a + e.minutes, 0);
 
   return (
-    <div className="wide scripture-page stats-page">
+    <div className="wide memory-page stats-page">
       <Masthead title="How it is going" sub={me.name.toLowerCase()} />
 
       <div className="pad stack">
@@ -123,9 +123,8 @@ export function Stats({ me }: { me: Person }) {
             <span className="meta">busiest day: {peak}</span>
           </div>
           <p className="meta">
-            Anything already overdue sits on today, because that is where it actually is. The house
-            line is why your due dates get nudged — nobody wants the evening where all six of you
-            have forty cards, and that is exactly the evening devotions happens.
+            Today includes overdue cards. The scheduler spreads reviews across the week to keep
+            everyone from getting a big stack on the same evening.
           </p>
         </div>
 
@@ -228,10 +227,8 @@ export function Stats({ me }: { me: Person }) {
             })}
           </div>
           <p className="meta">
-            Tap a day to make it lighter. Work does not disappear — it moves a day or two either
-            side, inside the wobble the scheduler already allows, so no interval is distorted. All
-            seven start normal on purpose: in this house Sunday might be the heaviest scripture day
-            rather than the lightest.
+            Every day starts with the same setting. Tap a day to move some reviews to nearby days
+            when the schedule allows.
           </p>
         </div>
       </div>

@@ -181,8 +181,6 @@ describe('excluded (ISC-57) and fixed (ISC-100)', () => {
       '/ → /owlery': 'slide-forward',
       '/ → /review': null,
       '/review → /': null,
-      '/ → /prayer/today': null,
-      '/prayer/today → /prayer': null,
       '/ → /videos': null,
       '/videos → /videos/shelf': null,
       '/videos/shelf → /videos/new': 'slide-forward',

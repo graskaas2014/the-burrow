@@ -62,15 +62,14 @@ export function studyCardId(noteId: string, ord: number): string {
   return did('card2', noteId, String(ord));
 }
 
-/** The reference a deck holds once: Psalms and Psalm, and every dash, agree. */
+/** Match equivalent whitespace and dashes in titles. */
 export function referenceKey(reference: string): string {
   return reference
     .normalize('NFC')
     .replace(/[‐-―−]/g, '-')
     .replace(/\s*-\s*/g, '-')
     .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^Psalms\b/i, 'Psalm');
+    .trim();
 }
 
 // ── decks ────────────────────────────────────────────────────────────────────

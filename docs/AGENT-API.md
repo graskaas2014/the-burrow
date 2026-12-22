@@ -143,7 +143,7 @@ note's masks on every read and stored nowhere, and a verse never meets a rung
 more than one above the last one that person got right. Inside one sitting a
 verse climbs at most **3 times and is shown at most 6 times**, and **only the
 first graded answer of a family day moves the FSRS schedule** — the later ones
-move the level only. The catechism and `basic_reversed` twins are scheduled per
+move the level only. The quiz and `basic_reversed` twins are scheduled per
 CARD and use `/cards/:id/act`.
 
 | Route | Body / query |

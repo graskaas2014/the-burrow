@@ -53,7 +53,7 @@ import {
  *      with no cards (ISC-51); retired copies are skipped (ISC-105) and each reference is one entry
  *      (ISC-104);
  *   4. the Burrow-written question notes as meaning drafts waiting for a parent (ISC-91);
- *   5. the Catechism from its deck file only (ISC-49, ISC-127);
+ *   5. the Quiz from its deck file only (ISC-49, ISC-127);
  *   6. Recitation: the old deck's parts as plain cards in their order (ISC-52);
  *   7. the deck members exactly as Alex's list (ISC-129); no person numbers (ISC-103) and no
  *      schedules (ISC-53);
@@ -70,7 +70,7 @@ import {
 /** The three decks the switch creates, in deck-list order. Japanese Animals is left out (Alex, 14:20). */
 export const SWITCH_DECKS = [
   { name: 'Family Verses', kind: 'verses', sort: 0 },
-  { name: 'Catechism', kind: 'plain', sort: 1 },
+  { name: 'Quiz', kind: 'plain', sort: 1 },
   { name: 'Recitation', kind: 'plain', sort: 2 },
 ] as const;
 
@@ -141,7 +141,7 @@ export type SwitchInput = {
   codeCommit: string;
   /** sha256 of the snapshot `bun run snapshot` verified today. */
   snapshotSha256: string;
-  deckFiles: { verses: Uint8Array; catechism: Uint8Array };
+  deckFiles: { verses: Uint8Array; quiz: Uint8Array };
   map: VerseMap;
   members: MembersFile;
   mediaDir: string;
@@ -425,7 +425,7 @@ export function runSwitch(db: DB, input: SwitchInput): SwitchResult {
     if (n > 0) throw new SwitchRefused('store_not_empty', `${table} already holds ${n} rows; the switch starts from an empty new store`);
   }
   const verses = readDeckFile(input.map, 'family-verses', input.deckFiles.verses);
-  const catechism = readDeckFile(input.map, 'catechism', input.deckFiles.catechism);
+  const quiz = readDeckFile(input.map, 'quiz', input.deckFiles.quiz);
   const members = resolveMembers(db, input.members);
   const familyOld = oldDeckId(db, 'family-verses');
   const recitationOld = oldDeckId(db, 'recitation');
@@ -441,9 +441,9 @@ export function runSwitch(db: DB, input: SwitchInput): SwitchResult {
     throw new SwitchRefused('dormant', `a dormant collection folder could not be read: ${e instanceof Error ? e.message : String(e)}`);
   }
   // Pictures and recordings, before the transaction: content-addressed files only.
-  const media: { verses: DeckMedia; catechism: DeckMedia } = {
+  const media: { verses: DeckMedia; quiz: DeckMedia } = {
     verses: writeDeckMedia(verses, input.mediaDir),
-    catechism: writeDeckMedia(catechism, input.mediaDir),
+    quiz: writeDeckMedia(quiz, input.mediaDir),
   };
 
   const step = (n: number) => {
@@ -539,17 +539,17 @@ export function runSwitch(db: DB, input: SwitchInput): SwitchResult {
     }
     step(4);
 
-    // 5. The Catechism from its deck file only; the old Burrow notes stay in the old record.
+    // 5. The Quiz from its deck file only; the old Burrow notes stay in the old record.
     const cat = importDeckFile(db, {
-      file: catechism,
-      which: 'catechism',
+      file: quiz,
+      which: 'quiz',
       kind: 'plain',
       map: input.map,
-      deckId: decks.get('Catechism')!.id,
-      media: media.catechism,
+      deckId: decks.get('Quiz')!.id,
+      media: media.quiz,
       at,
     });
-    checkCounts(input.map, 'catechism', cat);
+    checkCounts(input.map, 'quiz', cat);
     step(5);
 
     // 6. Recitation: each old part as a plain card, title on the front, in the old order.

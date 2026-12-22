@@ -11,11 +11,11 @@ One family feature (`scriptorium`, `owlery`, `grocery`, `calendar`, `music`, `pe
 _Avoid_: app, plugin, section
 
 **The Remembrall** (`scriptorium`):
-The scripture-, quote-, and catechism-memory module; every person keeps their own FSRS-6.0 schedule over the shared verses and cards. It studies the way Anki does, by design: Anki's deck list, study screen, words, and scheduling, in The Burrow's look.
+The poetry, quote, and flashcard module; every person keeps their own FSRS-6.0 schedule over the shared verses and cards. It studies the way Anki does, by design: Anki's deck list, study screen, words, and scheduling, in The Burrow's look.
 _Avoid_: scriptorium (its machine name only), flashcards
 
 **Deck**:
-A named set of cards the family shares, such as Family Verses or Catechism, carrying study options (new cards a day, reviews a day, learning steps). A person studies the decks they are a member of; their deck list shows each with its New, Learn, and Due numbers.
+A named set of cards the family shares, such as Family Verses or Quiz, carrying study options (new cards a day, reviews a day, learning steps). A person studies the decks they are a member of; their deck list shows each with its New, Learn, and Due numbers.
 _Avoid_: course, set, collection
 
 **Card**:

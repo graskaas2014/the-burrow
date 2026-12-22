@@ -41,7 +41,7 @@ export const TASK_PICTURES: readonly TaskPictureWords[] = [
   { key: 'bed', words: /\bbeds?\b|bedrooms?/i, was: '🛏️' },
   { key: 'piano', words: /piano|music|violin|guitar|instrument|\bsing/i, was: '🎹' },
   { key: 'school', words: /school|homework|\bmath|spelling|lessons?|study|worksheet/i },
-  { key: 'book', words: /\bread|books?|library|bible|scripture/i, was: '📖' },
+  { key: 'book', words: /\bread|books?|library/i, was: '📖' },
   { key: 'table', words: /table|dining/i },
   { key: 'dishes', words: /dish|plates?|wash up/i, was: '🍽️' },
   { key: 'kitchen', words: /kitchen|\bcook|pantry|counters?/i, was: '🍳' },

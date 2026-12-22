@@ -136,7 +136,7 @@ describe('ISC-59 · the saved pile is exactly the pile the editor showed at Save
       expect(reply.body.message, message).toContain(message);
     }
     // A verse the deck already holds live, and a plain deck, are refused too.
-    expect((await h.call(ALEX, 'POST', '/study/decks/family-verses/verses', { reference: 'Psalms 1:1', text: VERSE.text, pile: built })).status).toBe(409);
+    expect((await h.call(ALEX, 'POST', '/study/decks/family-verses/verses', { reference: 'Psalm  1:1', text: VERSE.text, pile: built })).status).toBe(409);
     expect((await h.call(ALEX, 'POST', '/study/decks/catechism/verses', { ...VERSE, pile: built })).status).toBe(400);
     expect(studyRowCounts(h.db)).toEqual(before);
   });

@@ -1,4 +1,4 @@
-import type { ResolvedPassage } from './esv.ts';
+import type { ResolvedPassage } from './passage.ts';
 
 export type FirstLettersExtra = {
   label: string;
@@ -201,7 +201,7 @@ function firstLetters(text: string): string {
 }
 
 function phrases(text: string): string[] {
-  // Keep every delimiter in one of the slips. These are scripture fragments,
+  // Keep every delimiter in one of the slips. These are text fragments,
   // not labels: a conjunction or comma dropped during preparation is lost
   // source text even if the answer still happens to contain the full verse.
   const conjunctions = new Set(['and', 'but', 'or', 'nor', 'for', 'so', 'yet']);
@@ -237,7 +237,7 @@ function shuffled(slips: string[]): string[] | null {
 /**
  * Build the complete deterministic verse note for an Illuminator draft.
  *
- * Scripture only ever comes from `ResolvedPassage`; this function transforms
+ * The text comes from `ResolvedPassage`; this function transforms
  * it into learning aids but never writes or rewrites its words.
  */
 export function generateVerseNote(
