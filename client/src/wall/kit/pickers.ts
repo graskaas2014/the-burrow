@@ -1,3 +1,4 @@
+import { dutch } from '../day-language.ts';
 /**
  * What the wall's day picker and time picker show and do with a tap (run ISA
  * wall-kit ISC-61, ISC-119): pure rules for DayPicker.tsx
@@ -12,7 +13,7 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** The column heads, Sunday first, as the wall's month does. */
-export const WEEK_HEADS = WEEKDAYS.map((name) => name.slice(0, 3).toUpperCase());
+export const WEEK_HEADS = dutch ? ['MA', 'DI', 'WO', 'DO', 'VR', 'ZA', 'ZO'] : WEEKDAYS.map((name) => name.slice(0, 3).toUpperCase());
 
 /** A page of the day picker is two weeks: fourteen tiles, the mockup's grid. */
 export const DAY_PAGE_DAYS = 14;
@@ -31,8 +32,8 @@ export function dayAfter(day: string, count: number): string {
   return key(at);
 }
 
-/** The Sunday on or before a day: where its week's row starts. */
-export const weekStart = (day: string): string => dayAfter(day, -noon(day).getUTCDay());
+/** Sunday in English, Monday in Dutch: where its week's row starts. */
+export const weekStart = (day: string): string => dayAfter(day, -((noon(day).getUTCDay() + (dutch ? 6 : 0)) % 7));
 
 /** "Saturday 28 November": a day in words, as the event card writes it. */
 export function dayWords(day: string): string {

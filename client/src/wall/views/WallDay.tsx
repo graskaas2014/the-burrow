@@ -1,3 +1,4 @@
+import { dayWords, dutch } from '../day-language.ts';
 /**
  * THE DAY (ISC-29, ISC-33): today's calendar with its who-is-home line, the
  * Pensieve's photos, and the house list: groceries, the post,
@@ -200,8 +201,8 @@ function useWallGroceries() {
  */
 function UnsureCalendar({ card }: { card: TodayView }) {
   return (
-    <section className="cal-panel" aria-label="The Calendar">
-      <p className="label">Today</p>
+    <section className="cal-panel" aria-label={dayWords.calendar}>
+      <p className="label">{dayWords.today}</p>
       <span className="cal-empty cal-empty-ground">{card.empty}</span>
       {card.notices.map((line) => <span key={line} className="cal-sync cal-sync-ground" role="status">{line}</span>)}
     </section>
@@ -257,10 +258,10 @@ export function WallDay({ panel, onMemories }: { panel: WallPanel; onMemories?: 
   const unsure = todays && blocks.calendar!.events.length === 0 && todays.notices.length > 0 ? todays : null;
   return (
     <div className="wall-day">
-      <WallFit className="wall-day-calendar" label="Today's calendar">
+      <WallFit className="wall-day-calendar" label={dutch ? 'Agenda van vandaag' : "Today's calendar"}>
         {unsure ? <UnsureCalendar card={unsure} />
           : blocks.calendar ? <CalendarPanelSection block={blocks.calendar} now={now} />
-          : <p className="wall-pane-empty">The calendar is not on the wall today.</p>}
+          : <p className="wall-pane-empty">{dutch ? dayWords.missing : 'The calendar is not on the wall today.'}</p>}
       </WallFit>
       <div className="wall-day-middle">
         <WallFit className="wall-day-photos" label="The Pensieve">

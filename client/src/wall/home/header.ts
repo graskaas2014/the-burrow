@@ -1,3 +1,4 @@
+import { amsterdam, dutch, nlTime, nlDate } from '../day-language.ts';
 /**
  * The house's clock for the wall (ISC-27) and its "lost the house" line (ISC-92).
  * The wall reads the time in the house's zone whatever zone the device is in:
@@ -77,18 +78,19 @@ function getDayFormatter(zone: string): Intl.DateTimeFormat {
 
 /** The house day the header's date names, as YYYY-MM-DD: the form of the calendar block's `date`. */
 export function houseDay(now: Date): string {
-  const zone = houseTimeZone();
+  const zone = dutch ? amsterdam : houseTimeZone();
   HOUSE_TZ = zone;
   const parts = getDayFormatter(zone).formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((entry) => entry.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-export type HouseClock = { time: string; half: 'AM' | 'PM'; date: string };
+export type HouseClock = { time: string; half: 'AM' | 'PM' | ''; date: string };
 
 export function houseClock(now: Date): HouseClock {
-  const zone = houseTimeZone();
+  const zone = dutch ? amsterdam : houseTimeZone();
   HOUSE_TZ = zone;
+  if (dutch) return { time: nlTime(now), half: '', date: nlDate(now) };
   const parts = getTimeFormatter(zone).formatToParts(now);
   const hour = parts.find((part) => part.type === 'hour')?.value ?? '';
   const minute = parts.find((part) => part.type === 'minute')?.value ?? '';

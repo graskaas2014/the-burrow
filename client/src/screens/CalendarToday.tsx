@@ -1,3 +1,4 @@
+import { dayWords, dutch, nlEventTime, nlPill, nlTime } from '../wall/day-language.ts';
 import {
   type CalendarDayView,
   type CalendarEvent,
@@ -59,15 +60,17 @@ export function calendarDayEvents(
 export function calendarSyncLine(
   view: { synced_at: string | null; stale: boolean },
   now: Date = new Date(),
+  nl = false,
 ): string {
-  if (!view.synced_at) return 'never synced';
+  if (!view.synced_at) return nl ? 'Nog niet bijgewerkt' : 'never synced';
   const at = new Date(view.synced_at);
-  if (Number.isNaN(at.getTime())) return 'never synced';
-  if (view.stale) return `last checked ${CLOCK.format(at)}`;
+  if (Number.isNaN(at.getTime())) return nl ? 'Nog niet bijgewerkt' : 'never synced';
+  if (view.stale) return nl ? 'Laatst gecontroleerd om ' + nlTime(at) : `last checked ${CLOCK.format(at)}`;
   const minutes = Math.max(
     0,
     Math.floor((now.getTime() - at.getTime()) / 60_000),
   );
+  if (nl) return minutes < 1 ? 'Zojuist bijgewerkt' : `${minutes} min geleden bijgewerkt`;
   if (minutes < 1) return 'synced just now';
   return `synced ${minutes} min ago`;
 }
@@ -97,7 +100,7 @@ export function CalendarPillLine({
       data-cal-pill={pill.kind}
       data-cal-surface={surface}
     >
-      {pill.text}
+      {surface === 'ground' && dutch ? nlPill(pill) : pill.text}
     </span>
   );
 }
@@ -113,7 +116,7 @@ function CalendarEventLine({
 }) {
   // A timed event that arrived without a clock label gets no clock: calling it
   // "all day" would be a claim about the day nobody made.
-  const when = event.all_day ? 'all day' : event.start_label;
+  const when = surface === 'ground' && dutch ? nlEventTime(event, true) : event.all_day ? 'all day' : event.start_label;
   const label = event.feed === 'work' ? calendarFeedLabel(feeds, 'work') : null;
   return (
     <span
@@ -146,7 +149,7 @@ export function CalendarDayBody({
   if (!calendarIsConnected(view.feeds)) {
     return (
       <span className={`cal-quiet cal-quiet-${surface}`} data-cal-state="not_connected">
-        The Calendar isn&apos;t connected yet
+        {surface === 'ground' && dutch ? dayWords.offline : "The Calendar isn't connected yet"}
       </span>
     );
   }
@@ -167,11 +170,11 @@ export function CalendarDayBody({
         </span>
       ) : (
         <span className={`cal-empty cal-empty-${surface}`}>
-          Nothing on the calendar today
+          {surface === 'ground' ? dayWords.empty : 'Nothing on the calendar today'}
         </span>
       )}
       <span className={`cal-sync cal-sync-${surface}`} data-cal-stale={view.stale ? 'true' : 'false'}>
-        {calendarSyncLine(view, now)}
+        {calendarSyncLine(view, now, surface === 'ground' && dutch)}
       </span>
     </>
   );
@@ -191,8 +194,8 @@ export function CalendarPanelSection({
 }) {
   if (!block) return null;
   return (
-    <section className="cal-panel" aria-label="The Calendar">
-      <p className="label">Today</p>
+    <section className="cal-panel" aria-label={dayWords.calendar}>
+      <p className="label">{dayWords.today}</p>
       <CalendarDayBody view={block} surface="ground" now={now} />
     </section>
   );

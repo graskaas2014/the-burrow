@@ -1,3 +1,4 @@
+import { dutch } from '../day-language.ts';
 /**
  * The bar across the top of every door (ISC-30): one Home control that goes
  * back to the board in one tap, the door's name in the board's lettering, and,
@@ -43,12 +44,15 @@ export function WallViewBar({
   /** Controls a page puts in the bar between the door's name and its pages (THE DAY's months). */
   extra?: ReactNode;
 }) {
-  const { title, sub } = WALL_VIEW_TITLE[door];
+  const nl = dutch && door === 'day';
+  const { title, sub } = nl
+    ? { title: 'DE DAG', sub: 'agenda · foto’s · boodschappen' }
+    : WALL_VIEW_TITLE[door];
   return (
     <header className={extra ? 'wall-view-bar has-extra' : 'wall-view-bar'}>
-      <button type="button" className="wall-home-btn" data-wall-home="" aria-label="Home: back to the board" onClick={onHome}>
+      <button type="button" className="wall-home-btn" data-wall-home="" aria-label={nl ? 'Terug naar het dashboard' : 'Home: back to the board'} onClick={onHome}>
         <WallDoorIcon door="home" />
-        <span>HOME</span>
+        <span>{nl ? 'TERUG' : 'HOME'}</span>
       </button>
       <div className="wall-view-name">
         <WallDoorIcon door={door} />
@@ -59,7 +63,7 @@ export function WallViewBar({
       </div>
       {extra ?? null}
       {pages.length > 1 ? (
-        <nav className="wall-view-pages" aria-label={`${title} pages`}>
+        <nav className="wall-view-pages" aria-label={nl ? 'Dagweergaven' : `${title} pages`}>
           {pages.map((one) => {
             const on = one.id === page;
             return (
@@ -72,7 +76,7 @@ export function WallViewBar({
                 onClick={() => onPage?.(one.id)}
               >
                 <span>{one.label}</span>
-                <small>{on ? 'showing' : 'tap to show'}</small>
+                <small>{nl ? (on ? 'actief' : 'toon') : (on ? 'showing' : 'tap to show')}</small>
               </button>
             );
           })}

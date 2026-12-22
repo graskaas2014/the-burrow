@@ -1,3 +1,4 @@
+import { dayWords, dutch } from '../day-language.ts';
 /**
  * THE DAY's two pages (run ISA burrow-wall-command-center, ISC-33, ISC-102):
  * Month, the whole month at once, which is where a tap on THE DAY lands (Alex,
@@ -19,8 +20,8 @@ import { AddEventButton, READY as ADD_READY, WallAddEvent } from './add-event/Wa
 import '../wall-month.css';
 
 export const WALL_DAY_PAGES = [
-  { id: 'today', label: 'Today' },
-  { id: 'month', label: 'Month' },
+  { id: 'today', label: dayWords.today },
+  { id: 'month', label: dutch ? 'Maand' : 'Month' },
 ] as const;
 /** The Week page (run ISA wall-kit F2, lane C), between Today and Month once its lane is on. */
 export const WALL_WEEK_PAGE = { id: 'week', label: 'Week' } as const;

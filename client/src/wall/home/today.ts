@@ -1,3 +1,4 @@
+import { dayWords, dutch, nlEventTime, nlTime } from '../day-language.ts';
 import type { CalendarDayView, CalendarEvent, CalendarFeed } from '../../api.ts';
 import { HOUSE_TZ, houseDay } from './header.ts';
 
@@ -70,6 +71,13 @@ function isPast(event: CalendarEvent, now: number): boolean {
 
 function feedNotice(feed: CalendarFeed): string | null {
   if (feed.state === 'not_connected') return null;
+  if (dutch) {
+    if (feed.state === 'disconnected') return feed.label + ' · agenda niet gekoppeld';
+    if (feed.state === 'paused') return feed.label + ' · agenda gepauzeerd';
+    if (!feed.stale) return null;
+    const at = instant(feed.last_synced_at);
+    return feed.label + (at === null ? ' · nog niet bijgewerkt' : ' · gecontroleerd om ' + nlTime(at));
+  }
   if (feed.state === 'disconnected') return `${feed.label} calendar is not connected`;
   if (feed.state === 'paused') return `${feed.label} calendar is paused`;
   if (!feed.stale) return null;
@@ -85,8 +93,9 @@ function fresh(feed: CalendarFeed): boolean {
 function emptyLine(feeds: readonly CalendarFeed[]): string {
   const wired = feeds.filter((feed) => feed.state !== 'not_connected');
   const good = wired.filter(fresh);
-  if (good.length === 0) return 'Not sure what is on today';
-  if (good.length === wired.length) return 'Nothing on the calendar today';
+  if (good.length === 0) return dayWords.unsure;
+  if (good.length === wired.length) return dayWords.empty;
+  if (dutch) return 'Geen afspraken in ' + good.map(feed => feed.label).join(' of ');
   return `Nothing on the ${good.map((feed) => feed.label).join(' or ')} calendar today`;
 }
 
@@ -105,13 +114,13 @@ export function todayCard(
   const feeds = view.feeds ?? [];
   const notices = feeds.some((feed) => feed.state !== 'not_connected')
     ? feeds.map(feedNotice).filter((line): line is string => line !== null)
-    : ['The calendar is not connected yet'];
+    : [dayWords.offline];
   const noticePx = notices.length === 0 ? 0 : TODAY_NOTICES_PAD_PX + notices.length * TODAY_NOTICE_PX;
 
   // A calendar held from another house day (the wall lost the house overnight)
   // never lists that day's events under the header's date.
   if (view.date !== houseDay(now)) {
-    return { rows: [], hidden: 0, more: null, count: '', empty: 'Not sure what is on today', notices, usedPx: noticePx };
+    return { rows: [], hidden: 0, more: null, count: '', empty: dayWords.unsure, notices, usedPx: noticePx };
   }
 
   const allDay = view.events.filter((event) => event.all_day);
@@ -125,11 +134,11 @@ export function todayCard(
   const nextIndex = futureIndex >= 0 ? futureIndex : timed.findIndex((event) => !isPast(event, at));
   const row = (event: CalendarEvent, kind: TodayRowKind): TodayRow => {
     const started = (instant(event.start) ?? at) <= at;
-    const flag = kind === 'next' ? (started ? 'Happening now' : 'Next up') : null;
+    const flag = kind === 'next' ? (started ? dayWords.ongoing : dayWords.next) : null;
     return {
       id: event.id,
       kind,
-      time: kind === 'allday' ? 'All day' : kind === 'later' && started ? 'Now' : event.start_label ?? '',
+      time: kind === 'allday' ? dayWords.allDay : kind === 'later' && started ? dayWords.now : dutch ? nlEventTime(event) : event.start_label ?? '',
       title: event.title,
       flag,
     };
@@ -162,7 +171,9 @@ export function todayCard(
   const hiddenEarlier = pastRows.filter((entry) => !kept.has(entry)).length;
   const hidden = total - kept.size;
   if (hidden > 0) used += TODAY_MORE_PX;
-  const more = hidden === 0 ? null : hiddenEarlier > 0 && hiddenEarlier < hidden
+  const more = hidden === 0 ? null : dutch
+    ? hiddenEarlier === hidden ? `+${hidden} eerder` : `+${hidden} meer${hiddenEarlier ? ' (' + hiddenEarlier + ' eerder)' : ''}`
+    : hiddenEarlier > 0 && hiddenEarlier < hidden
     ? `+${hidden} more (${hiddenEarlier} earlier)`
     : hiddenEarlier === hidden ? `+${hidden} earlier` : `+${hidden} more`;
   const rows = [...allDayRows, ...timedRows].filter((entry) => kept.has(entry));
@@ -171,7 +182,7 @@ export function todayCard(
     rows,
     hidden,
     more,
-    count: total === 0 ? '' : total === 1 ? '1 thing' : `${total} things`,
+    count: total === 0 ? '' : dutch ? (total === 1 ? '1 afspraak' : `${total} afspraken`) : total === 1 ? '1 thing' : `${total} things`,
     empty: total === 0 ? emptyLine(feeds) : null,
     notices,
     usedPx: used + noticePx,

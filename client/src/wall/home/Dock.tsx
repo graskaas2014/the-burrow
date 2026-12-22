@@ -1,3 +1,4 @@
+import { dutch } from '../day-language.ts';
 import type { ReactNode } from 'react';
 import { WALL_DOCK, type WallDoor } from '../contract.ts';
 
@@ -21,7 +22,7 @@ export function Dock({ onDoor, pat }: { onDoor: (door: WallDoor) => void; pat: R
           <div key={door.id} className="wall-door-slot">
             <button type="button" className="wall-door" data-wall-door={door.id} onClick={() => onDoor(door.id)}>
               {ICONS[door.id]}
-              <span className="wall-door-words"><b>{door.label}</b><span>{door.sub}</span></span>
+              <span className="wall-door-words"><b>{dutch && door.id === 'day' ? 'DE DAG' : door.label}</b><span>{dutch && door.id === 'day' ? 'agenda · foto’s' : door.sub}</span></span>
             </button>
           </div>
         ))}
