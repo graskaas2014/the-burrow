@@ -64,6 +64,7 @@ import {
 } from '../client/src/wall/views/week/week.ts';
 import { createWeekStore, WEEK_START, weekStore } from '../client/src/wall/views/week/state.ts';
 import { WallDaySheet } from '../client/src/wall/views/WallMonth.tsx';
+import { LightWeek } from '../client/src/wall/views/week/LightWeek.tsx';
 import { lineTitle, openShown, READY as WEEK_READY, WallWeek, WallWeekNav, weekGeometry, WeekEventSheet } from '../client/src/wall/views/week/WallWeek.tsx';
 import { PANEL_POLL_MS } from '../client/src/wall/home/reader.ts';
 import { installTinyDom } from './fixtures/tiny-dom.ts';
@@ -286,7 +287,7 @@ describe('now: a line at the current time on today\'s column (ISC-22)', () => {
     expect(model([], { now: NOW + 60_000 }).now!.minutes).toBe(14 * 60 + 35);
     // WallDayDoor ticks its `now` every MONTH_CLOCK_MS (startMonthClock), which the page draws the line from.
     expect(MONTH_CLOCK_MS).toBeLessThanOrEqual(60_000);
-    expect(source('client/src/wall/views/WallDayDoor.tsx')).toContain('<WallWeek panel={panel} now={now} visible={page === \'week\'} />');
+    expect(source('client/src/wall/views/WallDayDoor.tsx')).toContain('<WallWeek light={light} panel={panel} now={now} visible={page === \'week\'} />');
     // The hours reach to cover now when the week needs them (7 AM to 10 PM), and there is no line outside them.
     const evening = model([], { now: Date.parse('2026-11-25T03:10:00Z') });
     expect(evening.now).toEqual({ column: 2, minutes: 21 * 60 + 10 });
@@ -471,8 +472,8 @@ describe('sheet: an event opened large, closed in one tap (ISC-29)', () => {
     expect(size('.wall-week-sfoot .wall-day-dinner')).toBeGreaterThanOrEqual(32);
     // Closing is one tap: the CLOSE button, or anywhere beside the card.
     const page = source('client/src/wall/views/week/WallWeek.tsx');
-    expect(page).toContain('data-week-scrim="" data-no-press="" aria-label="Close this event" tabIndex={-1} onClick={onClose}');
-    expect(page).toContain('data-week-close="" aria-label="Close this event" autoFocus onClick={onClose}');
+    expect(page).toContain('data-week-scrim="" data-no-press="" aria-label={dutch ? \'Afspraak sluiten\' : \'Close this event\'} tabIndex={-1} onClick={onClose}');
+    expect(page).toContain('data-week-close="" aria-label={dutch ? \'Afspraak sluiten\' : \'Close this event\'} autoFocus onClick={onClose}');
   });
 
   test('a long place stops at two lines, so the people and the foot under it stay on the card (#21)', () => {
@@ -686,3 +687,36 @@ describe('the lane is on, and its page is the wall\'s own', () => {
 function withFacesElement(node: ReactNode) {
   return createElement(WallFacesProvider, { people: PEOPLE, children: node });
 }
+
+describe('light week agenda', () => {
+  function render(events: CalendarEvent[], person: string | null = null) {
+    return withFaces(createElement(LightWeek, {
+      model: model(events, { person }), data: week(events), people: PEOPLE, person, now: NOW,
+      onDay: () => {}, onEvent: () => {},
+    }));
+  }
+
+  test('the next start excludes earlier events and follows the selected person', () => {
+    const events = [
+      timed('2026-11-24', '10:00', '11:00', 'Alma breakfast'),
+      timed('2026-11-24', '15:30', '16:00', 'Alma practice'),
+      timed('2026-11-24', '15:30', '16:00', 'Cora class'),
+      timed('2026-11-24', '17:00', '18:00', 'Cora concert'),
+    ];
+    const html = render(events);
+    expect(html.split('</button>')[0]).toContain('Alma practice');
+    expect(html).toContain('+1 at the same time');
+    expect(html).toContain('+1 more');
+    const filtered = render(events, CORA.id);
+    expect(filtered).not.toContain('Alma practice');
+    expect(filtered.split('</button>')[0]).toContain('Cora class');
+    expect(filtered).not.toContain('+1 more');
+  });
+
+  test('a fresh empty week has seven days and no upcoming appointment', () => {
+    const html = render([]);
+    expect(html.match(/class="lw-day"/g)).toHaveLength(7);
+    expect(html).toContain('No events');
+    expect(html).not.toContain('Next up');
+  });
+});

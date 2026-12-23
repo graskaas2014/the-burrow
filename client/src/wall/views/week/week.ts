@@ -1,3 +1,5 @@
+import { weekColumn } from '../month.ts';
+import { dutch, nlTime } from '../../day-language.ts';
 /**
  * THE DAY's Week page, worked out with no React and no DOM (run ISA
  * wall-kit F2, ISC-20 to ISC-29, ISC-104; approved mockup
@@ -56,13 +58,13 @@ export type WallCalendarWeek = {
 
 export const WALL_WEEK_PATH = '/api/panel/m/calendar/week';
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+const WEEKDAYS = dutch ? ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
 
 // ── weeks ──
 
-/** The Sunday on or before a day: the family's week begins on Sunday, as the month's grid does. */
+/** First day of the week, matching the month grid. */
 export function weekOf(day: string): string {
-  return addDays(day, -noonUtc(day).getUTCDay());
+  return addDays(day, -weekColumn(noonUtc(day)));
 }
 
 /** The week the house is in now, by the header's house day. */
@@ -82,12 +84,14 @@ export function weekDays(from: string): string[] {
 /** 'Nov 22', the label of a step to another week. */
 export function stepLabel(from: string): string {
   const at = noonUtc(from);
+  if (dutch) return `${at.getUTCDate()} ${shortMonth(at.getUTCMonth())}`;
   return `${shortMonth(at.getUTCMonth())} ${at.getUTCDate()}`;
 }
 
 /** 'Nov 22 – 28', or 'Nov 29 – Dec 5' across a month's end. */
 export function weekTitle(from: string): string {
   const a = noonUtc(from), b = noonUtc(addDays(from, 6));
+  if (dutch) return `${a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() : stepLabel(from)} – ${stepLabel(addDays(from, 6))}`;
   const end = a.getUTCMonth() === b.getUTCMonth() ? `${b.getUTCDate()}` : stepLabel(addDays(from, 6));
   return `${stepLabel(from)} – ${end}`;
 }
@@ -98,6 +102,7 @@ export function weekTitle(from: string): string {
 export function clockWords(minutes: number, meridiem = true): string {
   const whole = ((minutes % 1440) + 1440) % 1440;
   const hour = Math.floor(whole / 60), minute = whole % 60;
+  if (dutch) return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
   const twelve = hour % 12 || 12;
   return `${twelve}${minute ? `:${String(minute).padStart(2, '0')}` : ''}${meridiem ? (hour >= 12 ? ' PM' : ' AM') : ''}`;
 }
@@ -116,6 +121,7 @@ export function shortClock(minutes: number): string {
 
 /** '1 hour', '45 minutes', '2 hours 30 minutes'. */
 export function lengthWords(minutes: number): string {
+  if (dutch) return [minutes >= 60 && `${Math.floor(minutes / 60)} uur`, (minutes % 60 || !minutes) && `${minutes % 60} min`].filter(Boolean).join(' ');
   if (minutes < 60) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
   const hours = Math.floor(minutes / 60), rest = minutes % 60;
   return `${hours} ${hours === 1 ? 'hour' : 'hours'}${rest ? ` ${rest} minutes` : ''}`;
@@ -253,12 +259,14 @@ function houseClockOf(iso: string | null, zone: string): string | null {
   if (!iso) return null;
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return null;
+  if (dutch) return nlTime(at);
   return new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' }).format(new Date(at)).replace(/ /g, ' ');
 }
 
 /** "everyone's week", or "Beatrix + family" while one person's week shows (ISC-17). */
 export function whoseWeek(person: string | null, people: readonly WallPerson[]): string {
   const name = person ? people.find((one) => one.id === person)?.name : null;
+  if (dutch) return name ? `${name} + gezin` : 'Het hele gezin';
   return name ? `${name} + family` : "everyone's week";
 }
 
@@ -372,7 +380,7 @@ export function buildWeek({ from, data, now, failed, person, people }: WeekInput
     return {
       day,
       column,
-      name: WEEKDAYS[at.getUTCDay()]!.slice(0, 3).toUpperCase(),
+      name: WEEKDAYS[at.getUTCDay()]!.slice(0, dutch ? 2 : 3).toUpperCase(),
       date: at.getUTCDate(),
       today: day === today,
       past: day < today,
@@ -387,7 +395,9 @@ export function buildWeek({ from, data, now, failed, person, people }: WeekInput
   const health = held ? calendarHealth(held.feeds, zone) : null;
   const since = held ? houseClockOf(held.synced_at, zone) : null;
   const unread = failed || !held || !health?.fresh;
-  const corner: WeekCorner = !held
+  const corner: WeekCorner = dutch
+    ? { warn: unread, lines: !held ? (failed ? ['Geen', 'verbinding'] : ['Laden…']) : health?.none ? ['Niet', 'gekoppeld'] : [since ?? 'Agenda', unread ? 'verouderd' : 'actueel'] }
+    : !held
     ? (failed ? { warn: true, lines: ['not read', 'yet'] } : { warn: false, lines: ['reading', 'the week'] })
     : health?.none ? { warn: true, lines: ['calendar', 'not set up'] }
     : failed ? { warn: true, lines: ['not read', since ? `since ${since.replace(/ [AP]M$/, '')}` : 'just now'] }
@@ -398,23 +408,23 @@ export function buildWeek({ from, data, now, failed, person, people }: WeekInput
   const allOut = held !== null && heads.every((head) => head.kept !== 'kept');
   const cover = allOut
     ? {
-      title: `This week is ${heads[0]!.kept === 'before' ? 'further back' : 'further ahead'} than the wall keeps`,
-      body: `The wall holds the calendar from ${longDay(held!.kept.from)} to ${longDay(held!.kept.to)}. Tap the week's name to come back to this week.`,
+      title: dutch ? 'Deze week valt buiten de beschikbare periode' : `This week is ${heads[0]!.kept === 'before' ? 'further back' : 'further ahead'} than the wall keeps`,
+      body: dutch ? 'Tik bovenaan om terug te gaan naar vandaag.' : `The wall holds the calendar from ${longDay(held!.kept.from)} to ${longDay(held!.kept.to)}. Tap the week's name to come back to this week.`,
       since: null,
     }
     : health?.none ? {
-      title: 'The calendar is not connected yet',
-      body: 'The wall cannot see the family\'s calendar, so an empty week here does not mean a free one.',
+      title: (dutch ? 'Agenda nog niet gekoppeld' : 'The calendar is not connected yet'),
+      body: dutch ? 'De agenda is niet beschikbaar. Er kunnen afspraken ontbreken.' : 'The wall cannot see the family\'s calendar, so an empty week here does not mean a free one.',
       since: null,
     }
     : !held && failed ? {
-      title: 'The family calendar could not be read',
-      body: 'The wall could not read this week from the house, and keeps trying. An empty week here does not mean a free one.',
+      title: (dutch ? 'Gezinsagenda niet beschikbaar' : 'The family calendar could not be read'),
+      body: dutch ? 'De agenda is niet beschikbaar. Er kunnen afspraken ontbreken.' : 'The wall could not read this week from the house, and keeps trying. An empty week here does not mean a free one.',
       since: null,
     }
     : held && (failed || !health?.fresh) && !shownAnything ? {
-      title: 'The family calendar could not be read',
-      body: 'An empty week here does not mean a free one. Its events come back here as soon as the calendar answers.',
+      title: (dutch ? 'Gezinsagenda niet beschikbaar' : 'The family calendar could not be read'),
+      body: dutch ? 'Er kunnen afspraken ontbreken. De agenda wordt opnieuw geladen.' : 'An empty week here does not mean a free one. Its events come back here as soon as the calendar answers.',
       since,
     }
     : null;
@@ -553,21 +563,21 @@ export type EventFacts = {
 };
 
 function dayWord(day: string, today: string): string {
-  if (day === today) return 'Today';
-  if (day === addDays(today, 1)) return 'Tomorrow';
-  if (day === addDays(today, -1)) return 'Yesterday';
+  if (day === today) return (dutch ? 'Vandaag' : 'Today');
+  if (day === addDays(today, 1)) return (dutch ? 'Morgen' : 'Tomorrow');
+  if (day === addDays(today, -1)) return (dutch ? 'Gisteren' : 'Yesterday');
   return WEEKDAYS[noonUtc(day).getUTCDay()]!;
 }
 
 export function eventFacts(event: CalendarEvent, day: string, today: string, zone: string, workLabel: string): EventFacts {
   const owner = workOwner(workLabel);
-  const calendar = event.feed === 'work' ? (owner ? `${owner}'s work` : 'Work calendar') : 'Family calendar';
+  const calendar = dutch ? (event.feed === 'work' ? (owner ? `Werk van ${owner}` : 'Werkagenda') : 'Gezinsagenda') : event.feed === 'work' ? (owner ? `${owner}'s work` : 'Work calendar') : 'Family calendar';
   const base = { day: longDay(day), calendar, title: event.title, where: event.location?.trim() || null };
   if (event.all_day || !event.start) {
     const many = event.days.length;
     return many > 1
-      ? { ...base, when: `${longDay(event.days[0]!)} to ${longDay(event.days[many - 1]!)}`, length: `${many} days` }
-      : { ...base, when: `${dayWord(day, today)}, all day`, length: null };
+      ? { ...base, when: `${longDay(event.days[0]!)} ${dutch ? "t/m" : "to"} ${longDay(event.days[many - 1]!)}`, length: `${many} ${dutch ? "dagen" : "days"}` }
+      : { ...base, when: `${dayWord(day, today)}, ${dutch ? "hele dag" : "all day"}`, length: null };
   }
   const start = houseMinutes(event.start, zone)!;
   const end = event.end ? houseMinutes(event.end, zone) : null;
@@ -575,7 +585,7 @@ export function eventFacts(event: CalendarEvent, day: string, today: string, zon
   const endWords = end ? `${end.day !== start.day ? `${dayWord(end.day, today)} ` : ''}${clockWords(end.minutes)}` : null;
   return {
     ...base,
-    when: `${dayWord(start.day, today)}, ${clockWords(start.minutes)}${endWords ? ` to ${endWords}` : ''}`,
+    when: `${dayWord(start.day, today)}, ${clockWords(start.minutes)}${endWords ? ` ${dutch ? "tot" : "to"} ${endWords}` : ''}`,
     length: minutes > 0 ? lengthWords(minutes) : null,
   };
 }
@@ -592,13 +602,13 @@ export function weekDayCard(day: string, model: WeekModel, data: WallCalendarWee
   const isToday = day === today;
   const title = longDay(day);
   if (column < 0 || !data || data.from !== model.from) {
-    return { day, title, today: isToday, sub: 'Not sure what is on', rows: [], none: 'The wall could not read this week from the house yet. It keeps trying.' };
+    return { day, title, today: isToday, sub: (dutch ? 'Agenda onbekend' : 'Not sure what is on'), rows: [], none: dutch ? 'De agenda wordt opnieuw geladen.' : 'The wall could not read this week from the house yet. It keeps trying.' };
   }
   const head = model.days[column]!;
   if (head.kept !== 'kept') {
     return {
-      day, title, today: isToday, sub: 'Not kept on the wall', rows: [],
-      none: `The wall keeps the calendar from ${shortDay(data.kept.from)} to ${shortDay(data.kept.to)}. This day is outside it.`,
+      day, title, today: isToday, sub: (dutch ? 'Buiten bereik' : 'Not kept on the wall'), rows: [],
+      none: dutch ? 'Deze dag valt buiten de beschikbare periode.' : `The wall keeps the calendar from ${shortDay(data.kept.from)} to ${shortDay(data.kept.to)}. This day is outside it.`,
     };
   }
   const zone = data.tz;
@@ -614,12 +624,12 @@ export function weekDayCard(day: string, model: WeekModel, data: WallCalendarWee
   const rows: DayRow[] = [
     ...bandEvents.map((event): DayRow => {
       const long = event.days.length >= LONG_EVENT_DAYS;
-      let time = long ? 'All day' : event.days.length > 1 ? rangeWords(event) : 'All day';
+      let time = long ? (dutch ? 'Hele dag' : 'All day') : event.days.length > 1 ? rangeWords(event) : (dutch ? 'Hele dag' : 'All day');
       if (!event.all_day && event.start) {
         const start = houseMinutes(event.start, zone);
         const end = event.end ? houseMinutes(event.end, zone) : null;
         if (start && day === start.day) time = clockWords(start.minutes);
-        else if (end && day === end.day) time = `Until ${clockWords(end.minutes)}`;
+        else if (end && day === end.day) time = `${dutch ? "Tot" : "Until"} ${clockWords(end.minutes)}`;
       }
       return {
         id: event.id,
@@ -628,7 +638,7 @@ export function weekDayCard(day: string, model: WeekModel, data: WallCalendarWee
         work: event.feed === 'work',
         done: false,
         next: false,
-        nth: event.days.length > 1 ? `Day ${event.days.indexOf(day) + 1} of ${event.days.length}` : null,
+        nth: event.days.length > 1 ? dutch ? `Dag ${event.days.indexOf(day) + 1} van ${event.days.length}` : `Day ${event.days.indexOf(day) + 1} of ${event.days.length}` : null,
         span: long ? rangeWords(event) : null,
       };
     }),
@@ -647,11 +657,11 @@ export function weekDayCard(day: string, model: WeekModel, data: WallCalendarWee
   const owner = workOwner(data.work_label);
   const whose = person ? whoseWeek(person, people).replace(' + family', ' and the whole family') : null;
   const sub = [
-    rows.length ? `${rows.length} ${rows.length === 1 ? 'thing' : 'things'}` : model.unread ? 'Not sure what is on' : 'Nothing on',
-    work ? `${work} on ${owner ? `${owner}'s` : 'the'} work calendar` : null,
+    rows.length ? dutch ? `${rows.length} ${rows.length === 1 ? 'afspraak' : 'afspraken'}` : `${rows.length} ${rows.length === 1 ? 'thing' : 'things'}` : model.unread ? (dutch ? 'Agenda onbekend' : 'Not sure what is on') : (dutch ? 'Geen afspraken' : 'Nothing on'),
+    work ? dutch ? `${work} werk` : `${work} on ${owner ? `${owner}'s` : 'the'} work calendar` : null,
     whose,
   ].filter(Boolean).join(' · ');
-  const none = rows.length ? null : model.unread ? 'Not sure what is on: the wall cannot vouch for the calendar right now.' : 'Nothing on the calendar this day.';
+  const none = rows.length ? null : model.unread ? dutch ? 'Er kunnen afspraken ontbreken.' : 'Not sure what is on: the wall cannot vouch for the calendar right now.' : (dutch ? 'Geen afspraken op deze dag.' : 'Nothing on the calendar this day.');
   // A work row wears its person's face, as its block does (ISC-16).
   return { day, title, today: isToday, sub, rows, none, workPerson: model.workPerson };
 }

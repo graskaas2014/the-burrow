@@ -1,3 +1,4 @@
+import { dutch, nlTime } from '../day-language.ts';
 /**
  * THE DAY's Month page, worked out with no React and no DOM (run ISA
  * burrow-wall-command-center, ISC-102 to ISC-107; approved look
@@ -47,10 +48,14 @@ export function monthOf(day: string): MonthCursor {
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() };
 }
 
-/** Sunday-first whole weeks, four to six of them: the month's days and the days either side that complete its weeks. */
+/** Whole weeks in display order, four to six of them: the month's days and the days either side that complete its weeks. */
+export function weekColumn(date: Date) {
+  return (date.getUTCDay() + (dutch ? 6 : 0)) % 7;
+}
+
 export function monthWeeks({ year, month }: MonthCursor): string[][] {
   const first = new Date(Date.UTC(year, month, 1, 12));
-  const lead = first.getUTCDay();
+  const lead = weekColumn(first);
   const length = new Date(Date.UTC(year, month + 1, 0, 12)).getUTCDate();
   const from = addDays(dayKey(first), -lead);
   return Array.from({ length: Math.ceil((lead + length) / 7) }, (_, row) => Array.from({ length: 7 }, (_, column) => addDays(from, row * 7 + column)));
@@ -81,13 +86,13 @@ export const WALL_MONTH_PATH = '/api/panel/m/calendar/month';
 /** The days the Burrow mirrors: 30 back and 60 forward of the family's today. */
 export type KeptWindow = { from: string; to: string };
 
-const MONTHS = [
+const MONTHS = dutch ? ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'] : [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ] as const;
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+const WEEKDAYS = dutch ? ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
 
-export const shortMonth = (month: number): string => (MONTHS[month] ?? '').slice(0, 3);
+export const shortMonth = (month: number): string => dutch && month === 2 ? 'mrt' : (MONTHS[month] ?? '').slice(0, 3);
 
 export function monthKey({ year, month }: MonthCursor): string {
   return `${String(year).padStart(4, '0')}-${String(month + 1).padStart(2, '0')}`;
@@ -123,6 +128,7 @@ function houseClock(iso: string | null, zone: string): string | null {
   if (!iso) return null;
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return null;
+  if (dutch) return nlTime(at);
   return new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' }).format(new Date(at));
 }
 
@@ -145,9 +151,14 @@ function byStart(left: WallMonthEvent, right: WallMonthEvent): number {
 
 /** A timed event's own part of one day: its start on its first day, its end on its last, all day on the days between. */
 function timedPart(event: WallMonthEvent, day: string): string {
+  if (dutch) {
+    if (event.days[0] === day && event.start) return nlTime(event.start);
+    if (event.days.at(-1) === day && event.end) return `tot ${nlTime(event.end)}`;
+    return 'Hele dag';
+  }
   if (event.days[0] === day) return compactClock(event.start_label);
   if (event.days[event.days.length - 1] === day) return `till ${compactClock(event.end_label)}`;
-  return 'All day';
+  return (dutch ? 'Hele dag' : 'All day');
 }
 
 /**
@@ -160,7 +171,7 @@ function chipTime(event: WallMonthEvent, day: string): { time: string; dates: st
   const time = timedPart(event, day);
   const dates = longDates(event);
   if (!dates) return { time, dates: null };
-  return time === 'All day' ? { time: dates, dates: null } : { time, dates };
+  return time === (dutch ? 'Hele dag' : 'All day') ? { time: dates, dates: null } : { time, dates };
 }
 
 /** An event of this many days or more is said by its dates wherever the wall lists it (ISC-199). */
@@ -214,10 +225,11 @@ export function workOwner(workLabel: string): string | null {
 
 function feedNotice(feed: CalendarFeed, zone: string): string | null {
   if (feed.state === 'not_connected') return null;
-  if (feed.state === 'disconnected') return `${feed.label} calendar is not connected`;
-  if (feed.state === 'paused') return `${feed.label} calendar is paused`;
+  if (feed.state === 'disconnected') return dutch ? `${feed.label} niet verbonden` : `${feed.label} calendar is not connected`;
+  if (feed.state === 'paused') return dutch ? `${feed.label} gepauzeerd` : `${feed.label} calendar is paused`;
   if (!feed.stale) return null;
   const at = houseClock(feed.last_synced_at, zone);
+  if (dutch) return at ? `${feed.label} laatst gecontroleerd om ${at}` : `${feed.label} nog niet bijgewerkt`;
   return at === null ? `${feed.label} calendar has not synced yet` : `${feed.label} calendar last checked ${at}`;
 }
 
@@ -234,7 +246,7 @@ export type CalendarHealth = {
 
 export function calendarHealth(feeds: readonly CalendarFeed[], zone: string): CalendarHealth {
   const wired = feeds.filter((feed) => feed.state !== 'not_connected');
-  if (wired.length === 0) return { fresh: false, none: true, notices: ['The calendar is not connected yet'], wired: 0 };
+  if (wired.length === 0) return { fresh: false, none: true, notices: [(dutch ? 'Agenda nog niet gekoppeld' : 'The calendar is not connected yet')], wired: 0 };
   const notices = wired.map((feed) => feedNotice(feed, zone)).filter((line): line is string => line !== null);
   return { fresh: notices.length === 0, none: false, notices, wired: wired.length };
 }
@@ -387,8 +399,8 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
   const inMonth = (day: string) => day.slice(0, 7) === key;
   const events = data && data.month === key ? [...data.events].sort(byStart) : [];
   const health = data ? calendarHealth(data.feeds, data.tz) : null;
-  const thisSunday = addDays(today, -noonUtc(today).getUTCDay());
-  const anyAhead = grid.some((week) => week[0]! >= thisSunday);
+  const weekStart = addDays(today, -weekColumn(noonUtc(today)));
+  const anyAhead = grid.some((week) => week[0]! >= weekStart);
 
   const weeks: MonthWeek[] = grid.map((days) => {
     const first = days[0]!, last = days[6]!;
@@ -445,7 +457,7 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
       // Today lists what is still to come first; what is over goes last, struck, and folds first.
       if (isToday) timed.sort((a, b) => Number(a.done) - Number(b.done));
       const spilled = (overflow.get(day) ?? []).map((event): MonthChip => ({
-        id: event.id, title: event.title, time: 'All day', dates: longDates(event), work: event.feed === 'work', done: false,
+        id: event.id, title: event.title, time: (dutch ? 'Hele dag' : 'All day'), dates: longDates(event), work: event.feed === 'work', done: false,
       }));
       const top = bars.reduce((lane, bar) => (bar.from <= column && bar.to >= column ? Math.max(lane, bar.lane) : lane), -1);
       return {
@@ -468,7 +480,7 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
       bars,
       lanes: lanes.length,
       quiet: data !== null && ownDays.length === 7 && ownDays.every((cell) => cell.count === 0),
-      goneBy: anyAhead && first < thisSunday,
+      goneBy: anyAhead && first < weekStart,
     };
   });
 
@@ -476,36 +488,36 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
   const backTo = MONTHS[Number(today.slice(5, 7)) - 1]!;
   const gone = window && ownDays.every((cell) => notKept(cell.kept))
     ? {
-      title: `${MONTHS[cursor.month]} is ${ownDays[0]!.kept === 'before' ? 'further back' : 'further ahead'} than the wall keeps`,
-      body: `The wall holds the calendar from ${shortDay(window.from)} to ${shortDay(window.to)}. Tap the month's name to come back to ${backTo}.`,
+      title: dutch ? 'Deze maand valt buiten de beschikbare periode' : `${MONTHS[cursor.month]} is ${ownDays[0]!.kept === 'before' ? 'further back' : 'further ahead'} than the wall keeps`,
+      body: dutch ? 'Tik bovenaan om terug te gaan naar vandaag.' : `The wall holds the calendar from ${shortDay(window.from)} to ${shortDay(window.to)}. Tap the month's name to come back to ${backTo}.`,
     }
     : null;
   const blind = gone ? null
     : health?.none ? {
-      title: 'The calendar is not connected yet',
-      body: 'The wall cannot see the family\'s calendar, so an empty day here does not mean a free one.',
+      title: (dutch ? 'Agenda nog niet gekoppeld' : 'The calendar is not connected yet'),
+      body: dutch ? 'De agenda is niet beschikbaar. Er kunnen afspraken ontbreken.' : 'The wall cannot see the family\'s calendar, so an empty day here does not mean a free one.',
     }
     : !data && failed ? {
-      title: `Not sure what is on in ${MONTHS[cursor.month]}`,
-      body: 'The wall could not read this month from the house, so an empty day here does not mean a free one. It keeps trying.',
+      title: dutch ? 'Maandagenda onbekend' : `Not sure what is on in ${MONTHS[cursor.month]}`,
+      body: dutch ? 'De agenda is niet beschikbaar. Er kunnen afspraken ontbreken.' : 'The wall could not read this month from the house, so an empty day here does not mean a free one. It keeps trying.',
     }
     : null;
 
   return {
     key,
     title: `${MONTHS[cursor.month]} ${cursor.year}`,
-    sub: thisMonth ? 'this month' : `tap for ${backTo}`,
+    sub: dutch ? (thisMonth ? 'deze maand' : `terug naar ${backTo}`) : thisMonth ? 'this month' : `tap for ${backTo}`,
     prev: shortMonth(shiftMonth(cursor, -1).month),
     next: shortMonth(shiftMonth(cursor, 1).month),
     thisMonth,
-    todayColumn: thisMonth ? noonUtc(today).getUTCDay() : null,
+    todayColumn: thisMonth ? weekColumn(noonUtc(today)) : null,
     weeks,
     gone,
     blind,
     status: monthStatus({ key: MONTHS[cursor.month]!, data: data && data.month === key ? data : null, failed, ownDays, window, health }),
     work: (data?.work_label ?? '').trim() || 'Work',
     workPerson: data && data.month === key ? workOf(data, 'work:') : null,
-    quietWords: health?.fresh && !failed ? 'A quiet week: nothing on the calendar' : 'Not sure about this week: the wall cannot tell what is on',
+    quietWords: health?.fresh && !failed ? (dutch ? 'Geen afspraken deze week' : 'A quiet week: nothing on the calendar') : (dutch ? 'Weekagenda onbekend' : 'Not sure about this week: the wall cannot tell what is on'),
     unsure: !(health?.fresh && !failed),
   };
 }
@@ -521,27 +533,28 @@ function monthStatus(input: {
   const { key, data, failed, ownDays, window, health } = input;
   if (!data) {
     return failed
-      ? { warn: true, text: `Could not read ${key} from the house · trying again` }
-      : { warn: false, text: `Reading ${key}…` };
+      ? { warn: true, text: dutch ? 'Gegevens onvolledig' : `Could not read ${key} from the house · trying again` }
+      : { warn: false, text: dutch ? 'Agenda laden…' : `Reading ${key}…` };
   }
   if (failed) {
     const at = houseClock(data.now, data.tz);
-    return { warn: true, text: `Lost the house · showing ${key} as it was${at ? ` at ${at}` : ''}` };
+    return { warn: true, text: dutch ? 'Gegevens onvolledig' : `Lost the house · showing ${key} as it was${at ? ` at ${at}` : ''}` };
   }
   if (health && !health.fresh) return { warn: true, text: health.notices.join(' · ') };
   // Days the window has moved onto since this month was read: the month's own read is on its way (a failed one is said above).
   const unread = ownDays.filter((cell) => cell.kept === 'unread');
   if (unread.length > 0) {
     const a = unread[0]!.day, b = unread[unread.length - 1]!.day;
-    return { warn: true, text: `${a === b ? shortDay(a) : `${shortDay(a)} to ${shortDay(b)}`} not read yet · reading ${key} again` };
+    return { warn: true, text: dutch ? 'Gegevens onvolledig' : `${a === b ? shortDay(a) : `${shortDay(a)} to ${shortDay(b)}`} not read yet · reading ${key} again` };
   }
   const cut = ownDays.filter((cell) => notKept(cell.kept));
   if (window && cut.length > 0 && cut.length < ownDays.length) {
     return cut[0]!.kept === 'before'
-      ? { warn: true, text: `Before ${shortDay(window.from)} is not kept on the wall` }
-      : { warn: true, text: `After ${shortDay(window.to)} is not on the wall yet` };
+      ? { warn: true, text: dutch ? 'Gegevens onvolledig' : `Before ${shortDay(window.from)} is not kept on the wall` }
+      : { warn: true, text: dutch ? 'Gegevens onvolledig' : `After ${shortDay(window.to)} is not on the wall yet` };
   }
   const at = houseClock(data.synced_at, data.tz);
+  if (dutch) return { warn: false, text: `Agenda bijgewerkt${at ? ` · ${at}` : ''}` };
   const which = health && health.wired > 1 ? 'Both calendars' : 'The calendar';
   return { warn: false, text: `${which} up to date${at ? ` · ${at}` : ''}` };
 }
@@ -669,7 +682,7 @@ export function capLanes(week: MonthWeek, lanes: number): MonthWeek {
     days: week.days.map((cell) => ({
       ...cell,
       chips: [
-        ...moved.filter((bar) => covers(bar, cell.column)).map((bar): MonthChip => ({ id: bar.id, title: bar.title, time: 'All day', dates: bar.dates ?? null, work: bar.work, done: false })),
+        ...moved.filter((bar) => covers(bar, cell.column)).map((bar): MonthChip => ({ id: bar.id, title: bar.title, time: (dutch ? 'Hele dag' : 'All day'), dates: bar.dates ?? null, work: bar.work, done: false })),
         ...cell.chips,
       ],
       listRow: bars.reduce((row, bar) => (covers(bar, cell.column) ? Math.max(row, bar.lane + 1) : row), 0),
@@ -681,7 +694,9 @@ export function capLanes(week: MonthWeek, lanes: number): MonthWeek {
 export function moreWords(total: number, shown: number, foldedAllDone: boolean): string {
   const left = total - shown;
   if (left <= 0) return '';
+  if (shown === 0 && dutch) return `${total} ${total === 1 ? "afspraak" : "afspraken"}`;
   if (shown === 0) return `${total} ${total === 1 ? 'thing' : 'things'}`;
+  if (dutch) return foldedAllDone ? `+${left} voorbij` : `+${left} meer`;
   return foldedAllDone ? `+${left} done earlier` : `+${left} more`;
 }
 
@@ -732,15 +747,15 @@ export function dayCard(day: string, data: WallCalendarMonth | null, kept: KeptW
   const isToday = day === today;
   if (notKept(state)) {
     return {
-      day, title, today: isToday, sub: 'Not kept on the wall', rows: [],
-      none: `The wall keeps the calendar from ${shortDay(window!.from)} to ${shortDay(window!.to)}. This day is outside it.`,
+      day, title, today: isToday, sub: (dutch ? 'Buiten bereik' : 'Not kept on the wall'), rows: [],
+      none: dutch ? 'Deze dag valt buiten de beschikbare periode.' : `The wall keeps the calendar from ${shortDay(window!.from)} to ${shortDay(window!.to)}. This day is outside it.`,
     };
   }
   // A day the window moved onto after this month was read: the held answer never saw it, so it says nothing of it.
   if (state === 'unread') {
     return {
-      day, title, today: isToday, sub: 'Not sure what is on', rows: [],
-      none: failed
+      day, title, today: isToday, sub: (dutch ? 'Agenda onbekend' : 'Not sure what is on'), rows: [],
+      none: dutch ? 'De agenda wordt opnieuw geladen.' : failed
         ? 'The wall could not read this day from the house yet, so it cannot tell what is on. It keeps trying.'
         : 'The wall has not read this day yet. It is reading this month from the house again.',
     };
@@ -748,8 +763,8 @@ export function dayCard(day: string, data: WallCalendarMonth | null, kept: KeptW
   // Nothing held yet: still reading, or every read so far has failed, said as the month's never-read overlay says it.
   if (!data) {
     return failed
-      ? { day, title, today: isToday, sub: 'Not sure what is on', rows: [], none: 'The wall could not read this month from the house, so it cannot tell what is on this day. It keeps trying.' }
-      : { day, title, today: isToday, sub: 'Reading the calendar…', rows: [], none: 'The wall is still reading this month from the house.' };
+      ? { day, title, today: isToday, sub: (dutch ? 'Agenda onbekend' : 'Not sure what is on'), rows: [], none: dutch ? 'De agenda wordt opnieuw geladen.' : 'The wall could not read this month from the house, so it cannot tell what is on this day. It keeps trying.' }
+      : { day, title, today: isToday, sub: (dutch ? 'Agenda laden…' : 'Reading the calendar…'), rows: [], none: dutch ? 'De agenda wordt opnieuw geladen.' : 'The wall is still reading this month from the house.' };
   }
   const events = data.events.filter((event) => event.days.includes(day)).sort(byStart);
   const work = events.filter((event) => event.feed === 'work').length;
@@ -760,27 +775,27 @@ export function dayCard(day: string, data: WallCalendarMonth | null, kept: KeptW
   const next = isToday ? events.find((event) => !event.all_day && Date.parse(event.start ?? '') > now) ?? null : null;
   const owner = workOwner(data.work_label);
   const sub = [
-    events.length ? `${events.length} ${events.length === 1 ? 'thing' : 'things'}` : unsure.length ? 'Not sure what is on' : 'Nothing on',
-    work ? `${work} on ${owner ? `${owner}'s` : 'the'} work calendar` : null,
-    day < today ? 'already past' : null,
+    events.length ? dutch ? `${events.length} ${events.length === 1 ? 'afspraak' : 'afspraken'}` : `${events.length} ${events.length === 1 ? 'thing' : 'things'}` : unsure.length ? (dutch ? 'Agenda onbekend' : 'Not sure what is on') : (dutch ? 'Geen afspraken' : 'Nothing on'),
+    work ? dutch ? `${work} werk` : `${work} on ${owner ? `${owner}'s` : 'the'} work calendar` : null,
+    day < today ? (dutch ? 'voorbij' : 'already past') : null,
   ].filter(Boolean).join(' · ');
   const rows = events.map((event): DayRow => ({
     id: event.id,
     // An event a week or longer keeps its dates on the line above its title (`span`), where a span with years
     // has the title's width; the time column keeps the day's own part of it.
     time: event.all_day
-      ? (event.days.length > 1 && !longDates(event) ? rangeWords(event) : 'All day')
+      ? (event.days.length > 1 && !longDates(event) ? rangeWords(event) : (dutch ? 'Hele dag' : 'All day'))
       : timedPart(event, day),
     title: event.title,
     work: event.feed === 'work',
     done: isToday && eventDone(event, now),
     next: event === next,
-    nth: event.days.length > 1 ? `Day ${event.days.indexOf(day) + 1} of ${event.days.length}` : null,
+    nth: event.days.length > 1 ? dutch ? `Dag ${event.days.indexOf(day) + 1} van ${event.days.length}` : `Day ${event.days.indexOf(day) + 1} of ${event.days.length}` : null,
     span: longDates(event),
   }));
   const none = rows.length > 0 ? null
-    : unsure.length === 0 ? 'Nothing on the calendar this day.'
-    : `Not sure what is on: ${unsure.join(' · ').replace(/^./, (c) => c.toLowerCase())}.`;
+    : unsure.length === 0 ? (dutch ? 'Geen afspraken op deze dag.' : 'Nothing on the calendar this day.')
+    : dutch ? 'Er kunnen afspraken ontbreken.' : `Not sure what is on: ${unsure.join(' · ').replace(/^./, (c) => c.toLowerCase())}.`;
   return { day, title, today: isToday, sub, rows, none, workPerson: workOf(data, 'work:') };
 }
 
@@ -879,5 +894,5 @@ export function createMonthReader(deps: {
 
 /** The page's one network call: the calendar module's wall route. */
 export function loadWallMonth(key: string): Promise<WallCalendarMonth> {
-  return call<WallCalendarMonth>(`${WALL_MONTH_PATH}?month=${encodeURIComponent(key)}`);
+  return call<WallCalendarMonth>(`${WALL_MONTH_PATH}?month=${encodeURIComponent(key)}${dutch ? "&weekStart=monday" : ""}`);
 }

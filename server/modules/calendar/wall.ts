@@ -51,10 +51,11 @@ export function wallMonthKey(value: string | null, today: string): string {
 }
 
 /** Sunday on or before the 1st through Saturday on or after the last: four to six whole weeks. */
-export function wallMonthGrid(month: string): { from: string; to: string } {
+export function wallMonthGrid(month: string, monday = false): { from: string; to: string } {
   const [year, index] = month.split('-').map(Number) as [number, number];
   const first = `${month}-01`;
-  const lead = new Date(Date.UTC(year, index - 1, 1, 12)).getUTCDay();
+  const weekday = new Date(Date.UTC(year, index - 1, 1, 12)).getUTCDay();
+  const lead = monday ? (weekday + 6) % 7 : weekday;
   const length = new Date(Date.UTC(year, index, 0, 12)).getUTCDate();
   const rows = Math.ceil((lead + length) / 7);
   const from = shiftDay(first, -lead);
@@ -80,11 +81,11 @@ function wallEvent(event: CalendarEvent): WallMonthEvent {
   };
 }
 
-export function wallMonth(db: DB, requested: string | null, at: number): WallCalendarMonth {
+export function wallMonth(db: DB, requested: string | null, at: number, monday = false): WallCalendarMonth {
   const zone = tz();
   const today = dayOf(at, zone);
   const month = wallMonthKey(requested, today);
-  const grid = wallMonthGrid(month);
+  const grid = wallMonthGrid(month, monday);
   const window = syncWindow(at, zone);
   const kept = { from: window.fromDay, to: window.toDay };
   const from = grid.from > kept.from ? grid.from : kept.from;
@@ -111,8 +112,8 @@ export function wallMonth(db: DB, requested: string | null, at: number): WallCal
 /** The month's wall route. */
 function monthPanelApi(ctx: PanelApiCtx): Response | null {
   if (ctx.method !== 'GET' || ctx.subPath !== '/month') return null;
-  const month = new URL(ctx.req.url).searchParams.get('month');
-  return json(wallMonth(ctx.db, month, Date.now()));
+  const params = new URL(ctx.req.url).searchParams;
+  return json(wallMonth(ctx.db, params.get('month'), Date.now(), params.get('weekStart') === 'monday'));
 }
 
 /**

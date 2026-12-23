@@ -48,3 +48,19 @@ test('Dutch empty day, Monday week start and date rollover in an isolated panel'
   expect(JSON.parse(result.stdout.toString())).toEqual(['Vandaag geen afspraken', '2026-12-21', 'MA',
     { date: 'woensdag 23 december', time: '00:05', half: '' }]);
 });
+
+test('Dutch weeks and month requests agree on Monday through Sunday across DST', () => {
+  // The wall selects its language once at module load. Isolate that from English tests.
+  const result = Bun.spawnSync([process.execPath, '-e', `
+    globalThis.window = { location: { search: '?lang=nl' } };
+    const week = await import('./client/src/wall/views/week/week.ts');
+    const month = await import('./client/src/wall/views/month.ts');
+    const { wallMonthGrid } = await import('./server/modules/calendar/wall.ts');
+    const days = month.monthWeeks({ year: 2026, month: 2 }).flat();
+    console.log(JSON.stringify([week.weekOf('2026-03-29'), week.weekTitle('2026-03-30'),
+      week.rangeClock(570, 780), days[0], days.at(-1), wallMonthGrid('2026-03', true)]));
+  `]);
+  expect(result.stderr.toString()).toBe('');
+  expect(JSON.parse(result.stdout.toString())).toEqual(['2026-03-23', '30 mrt – 5 apr', '09:30–13:00',
+    '2026-02-23', '2026-04-05', { from: '2026-02-23', to: '2026-04-05' }]);
+});

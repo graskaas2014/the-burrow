@@ -1,3 +1,4 @@
+import { lightWeekSelected, saveWeekTheme } from './week/theme.ts';
 import { dayWords, dutch } from '../day-language.ts';
 /**
  * THE DAY's two pages (run ISA burrow-wall-command-center, ISC-33, ISC-102):
@@ -46,7 +47,12 @@ export function wallDayMonth(paged: MonthCursor | null, now: number): MonthCurso
 }
 
 export function WallDayDoor({ panel, onHome, onMemories }: { panel: WallPanel; onHome: () => void; onMemories?: (src: string) => void }) {
-  const [page, setPage] = useState<WallDayPage>('month');
+  const [light, setLight] = useState(lightWeekSelected);
+  const [page, setPage] = useState<WallDayPage>(light && WEEK_READY ? 'week' : 'month');
+  function toggleTheme() {
+    saveWeekTheme(!light);
+    setLight(!light);
+  }
   const [now, setNow] = useState(() => Date.now());
   // What is over today, and the turn of the house day the moment it comes (month.ts).
   useEffect(() => startMonthClock({
@@ -76,7 +82,7 @@ export function WallDayDoor({ panel, onHome, onMemories }: { panel: WallPanel; o
           ? (addEvent
             ? <>{addEvent}{monthNav}</>
             : monthNav)
-          : page === 'week' ? <>{addEvent}<WallWeekNav /></> : null}
+          : page === 'week' ? <>{addEvent}<WallWeekNav light={light} toggleTheme={toggleTheme} /></> : null}
       />
       <div className="wall-view-body wall-month-body" hidden={page !== 'month'}>
         <WallMonth model={model} data={month.data} kept={month.kept} failed={month.failed} now={now} visible={page === 'month'} weather={panel.blocks.map?.weather} />
@@ -86,7 +92,7 @@ export function WallDayDoor({ panel, onHome, onMemories }: { panel: WallPanel; o
       </div>
       {WEEK_READY ? (
         <div className="wall-view-body" hidden={page !== 'week'}>
-          <WallWeek panel={panel} now={now} visible={page === 'week'} />
+          <WallWeek light={light} panel={panel} now={now} visible={page === 'week'} />
         </div>
       ) : null}
       {ADD_READY && page === 'add' ? (

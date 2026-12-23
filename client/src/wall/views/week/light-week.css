@@ -1,0 +1,130 @@
+.week-theme {
+  min-width: 90px;
+  min-height: 80px;
+  padding: 8px;
+  background: var(--week-card);
+  color: var(--week-text);
+  border: 2px solid var(--week-line);
+  border-radius: 16px;
+  font: bold 22px Arial, sans-serif;
+  cursor: pointer;
+}
+.wall-view:has(.week-theme[data-light-week=true]) {
+  --wall-serif: Arial, sans-serif;
+  background: var(--week-ground);
+  --body: Arial, sans-serif;
+  --display: Arial, sans-serif;
+}
+.wall-view-bar:has(.week-theme[data-light-week=true]) {
+  --bg-2: var(--week-card);
+  --on-bg: var(--week-text);
+  --on-bg-2: var(--week-muted);
+  --on-accent: var(--week-accent);
+  --line: var(--week-line);
+  --shadow: none;
+  font-family: Arial, sans-serif;
+}
+.wall-view-bar:has(.week-theme[data-light-week=true]) button {
+  background: var(--week-card);
+  color: var(--week-text);
+  border-color: var(--week-line);
+  box-shadow: none;
+}
+.wall-view-bar:has(.week-theme[data-light-week=true]) :is(.wall-page-btn.is-on,.week-theme) {
+  background: var(--week-accent);
+  color: var(--week-card);
+}
+.wall-view-bar:has(.week-theme[data-light-week=true]) .wall-page-btn.is-on :is(span,small) { color: var(--week-card); }
+.wall-view-bar:has(.week-theme[data-light-week=true]) .wall-week-nav { margin: auto; }
+.light-week {
+  color: var(--week-text);
+  font: 22px/1.15 Arial, sans-serif;
+  display: grid;
+  height: 100%;
+  grid-template-rows: 164px 70px 1fr 24px;
+  gap: 16px;
+}
+.light-week button {
+  min-width: 64px;
+  min-height: 64px;
+  border: 1px solid var(--week-line);
+  border-radius: 18px;
+  font: inherit;
+  color: inherit;
+  background: var(--week-card);
+  cursor: pointer;
+}
+.light-week button:focus-visible, .week-theme:focus-visible { outline: 4px solid var(--week-accent); }
+.light-week .lw-banner {
+  background: var(--week-banner) url('/week-hills.svg') right center / auto 100% no-repeat;
+  border: none;
+  border-radius: 28px;
+  display: flex;
+  gap: 36px;
+  align-items: center;
+  text-align: left;
+  padding: 0 640px 0 40px;
+  width: 100%;
+}
+.lw-banner div { min-width: 0; }
+.lw-banner div + div { border-left: 2px solid var(--week-muted); padding-left: 36px; }
+.lw-banner div:first-child { flex: none; max-width: 100%; }
+.lw-banner small { font-size: 20px; letter-spacing: 2px; text-transform: uppercase; }
+.lw-banner b { display: block; font-size: 46px; margin: 6px 0; }
+.lw-banner span, .lw-banner b, .light-week nav span, .lw-event small, .lw-event b {
+  display: block;
+  overflow: clip;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.light-week nav, .light-week nav button { display: flex; align-items: center; gap: 12px; }
+.light-week nav button { padding: 0 16px; height: 68px; }
+.light-week nav button[aria-pressed=true] { background: var(--week-accent); color: var(--week-card); }
+.light-week nav strong { margin-left: auto; font-size: 38px; white-space: nowrap; }
+.light-week [data-tone="0"] { --tone: var(--week-teal); }
+.light-week [data-tone="1"] { --tone: var(--week-orange); }
+.light-week [data-tone="2"] { --tone: var(--week-purple); }
+.light-week [data-tone="3"] { --tone: var(--week-blue); }
+.light-week [data-tone="4"] { --tone: var(--week-pink); }
+.light-week nav i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--tone);
+  color: var(--week-text);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font: bold 20px Arial, sans-serif;
+}
+.lw-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 12px; }
+.lw-day { border-radius: 24px; background: var(--week-card); border: 1px solid var(--week-line); padding: 10px; }
+.lw-day[data-current=true] { box-shadow: 0 0 0 3px var(--week-accent); }
+.light-week .lw-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--week-line);
+  border-radius: 0;
+  padding: 0 6px;
+  text-transform: capitalize;
+  font-weight: bold;
+}
+.lw-heading b { font-size: 30px; padding: 6px 9px; }
+.lw-day[data-current=true] .lw-heading b { border-radius: 24px; background: var(--week-accent); color: var(--week-card); }
+.light-week .lw-event {
+  display: block;
+  background: var(--tone,var(--week-family));
+  width: 100%;
+  text-align: left;
+  margin-top: 9px;
+  padding: 8px 14px;
+  height: 130px;
+  border: none;
+}
+.lw-event span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: clip; height: 52px; margin: 5px 0; font-weight: bold; overflow-wrap: anywhere; }
+.lw-event small, .light-week footer { font-size: 20px; }
+.lw-day p, .light-week footer { color: var(--week-muted); text-align: center; }
+.light-week .lw-more { width: 100%; margin-top: 9px; font-weight: bold; }

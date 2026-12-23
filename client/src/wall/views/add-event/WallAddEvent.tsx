@@ -1,3 +1,4 @@
+import { dutch } from '../../day-language.ts';
 /**
  * Adding an event at the wall (run ISA wall-kit F7, ISC-61,
  * ISC-62, ISC-64, ISC-68, ISC-117, ISC-119, ISC-141, ISC-146; approved mockup
@@ -375,7 +376,7 @@ export function AddEventButton({ onOpen }: { onOpen: () => void }) {
       <svg className="wall-add-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
         <rect x="7" y="10" width="34" height="31" rx="4" /><path d="M7 19h34M16 6v8M32 6v8M24 24v12M18 30h12" />
       </svg>
-      <span>Add event</span>
+      <span>{dutch ? 'Toevoegen' : 'Add event'}</span>
     </button>
   );
 }

@@ -1,3 +1,4 @@
+import { dutch } from '../day-language.ts';
 /**
  * The people row (run ISA wall-kit F1, ISC-17; approved
  * mockup beats-2-week.html, its `.ppl`): lane C's file. All, then each family
@@ -44,7 +45,7 @@ export function PeopleRow({ people, chosen, onChoose }: PeopleRowProps) {
         className={`wall-ppl-btn${on ? ' is-on' : ''}`}
         data-wall-person={id ?? 'all'}
         aria-pressed={on}
-        aria-label={id === null ? `Everyone${on ? ', showing' : ''}` : `${name}'s week${on ? ', showing' : ''}`}
+        aria-label={dutch ? (id === null ? 'Iedereen' : `Week van ${name}`) : id === null ? `Everyone${on ? ', showing' : ''}` : `${name}'s week${on ? ', showing' : ''}`}
         onClick={() => onChoose(chooseFace(chosen, id))}
       >
         <span className="wall-ppl-face">{ring}{on ? <Tick /> : null}</span>
@@ -53,8 +54,8 @@ export function PeopleRow({ people, chosen, onChoose }: PeopleRowProps) {
     );
   };
   return (
-    <nav className="wall-ppl" aria-label="Whose week" data-wall-people="">
-      {button(null, 'All', <FamilyRing size="event" />)}
+    <nav className="wall-ppl" aria-label={dutch ? 'Week van' : 'Whose week'} data-wall-people="">
+      {button(null, dutch ? 'Allen' : 'All', <FamilyRing size="event" />)}
       {people.map((person) => button(person.id, person.name, <PersonMark shape="event" id={person.id} size="event" />))}
     </nav>
   );

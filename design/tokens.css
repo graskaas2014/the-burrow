@@ -498,3 +498,20 @@
       touches nothing else. If a theme needs a layout change, the design
       is wrong, not the theme.
    ============================================================ */
+
+/* Light week palette, independent of the household's seasonal theme. */
+:root {
+  --week-ground: #faf9f5;
+  --week-card: #ffffff;
+  --week-text: #183a38;
+  --week-muted: #50645e;
+  --week-line: #cedad4;
+  --week-accent: #194e48;
+  --week-banner: #dceee5;
+  --week-family: #e5f1dc;
+  --week-teal: #d9efed;
+  --week-orange: #ffebd4;
+  --week-purple: #ede7fc;
+  --week-blue: #e2edff;
+  --week-pink: #fce4e9;
+}
