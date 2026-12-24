@@ -515,3 +515,108 @@
   --week-blue: #e2edff;
   --week-pink: #fce4e9;
 }
+
+/* Device appearance overlays the household season without changing its identity. */
+:root {
+  --preview-burrow: #0d3b39;
+  --preview-parchment: #f8f0de;
+  --preview-gold: #dbbb69;
+  --preview-night: #101b22;
+  --preview-slate: #344a55;
+  --preview-mint: #78dccc;
+  --preview-day: #e7f2ef;
+  --preview-white: #ffffff;
+}
+:root[data-appearance="light"] {
+  color-scheme: light;
+  --bg: #faf9f5;
+  --bg-2: #eef4f1;
+  --surface: #ffffff;
+  --surface-2: #e8f4ef;
+  --surface-3: #d3e6e1;
+  --line: #91afa8;
+  --line-soft: #c9dbd5;
+  --ink: #183a38;
+  --ink-2: #395751;
+  --ink-3: #48635e;
+  --accent: #194e48;
+  --accent-2: #285880;
+  --gold: #87601a;
+  --gold-ink: #714c09;
+  --cal-work: #743760;
+  --cal-today: #8c4312;
+}
+:root[data-appearance="dark"] {
+  color-scheme: dark;
+  --bg: #101b22;
+  --bg-2: #14242e;
+  --surface: #1c2c35;
+  --surface-2: #243e46;
+  --surface-3: #304954;
+  --line: #63828c;
+  --line-soft: #465e68;
+  --ink: #eef7f6;
+  --ink-2: #c2d9dc;
+  --ink-3: #aec8cd;
+  --accent: #81ded1;
+  --accent-2: #accfff;
+  --gold: #f2cb8e;
+  --gold-ink: #ffda98;
+  --cal-work: #ffc0dc;
+  --cal-today: #ffc589;
+  --week-family: #2e463e;
+  --week-teal: #224850;
+  --week-orange: #543d32;
+  --week-purple: #41395d;
+  --week-blue: #2b4061;
+  --week-pink: #53344b;
+}
+:root:is([data-appearance="dark"],[data-appearance="light"]) {
+  --display: Arial, sans-serif;
+  --body: Arial, sans-serif;
+  --wall-serif: Arial, sans-serif;
+  --on-bg: var(--ink);
+  --on-bg-2: var(--ink-2);
+  --on-bg-3: var(--ink-3);
+  --on-accent: var(--accent);
+  --accent-ink: var(--accent);
+  --on-ok: var(--accent-2);
+  --disabled-bg: var(--surface-3);
+  --disabled-ink: var(--ink-2);
+  --disabled-line: var(--line);
+  --cal-family: var(--accent);
+  --on-cal-family: var(--cal-family);
+  --on-cal-work: var(--cal-work);
+  --on-cal-today: var(--cal-today);
+  --glow: transparent;
+  --glow-2: transparent;
+  --shadow: 0 3px 12px rgba(0,20,30,.09);
+  --shadow-sm: 0 1px 5px rgba(0,20,30,.08);
+  --backdrop: rgba(3,15,20,.78);
+  --week-ground: var(--bg);
+  --week-card: var(--surface);
+  --week-text: var(--ink);
+  --week-muted: var(--ink-2);
+  --week-line: var(--line-soft);
+  --week-accent: var(--accent);
+  --week-banner: var(--surface-2);
+}
+
+:root[data-appearance="light"] {
+  --pat-door-1: var(--surface-2);
+  --pat-door-2: var(--surface-3);
+  --pat-door-line: var(--line);
+  --wall-shade-1: rgba(15,50,45,.04);
+  --wall-shade-2: rgba(15,50,45,.12);
+  --wall-shade-3: transparent;
+  --wall-shade-4: transparent;
+}
+:root[data-appearance="dark"] {
+  --kit-note-black: #eef7f6;
+  --kit-note-red: #ffa8ac;
+  --kit-note-blue: #9dcaff;
+  --kit-note-green: #8ad9ad;
+  --kit-note-gold: #ffda98;
+  --kit-koin-1: #564729;
+  --kit-koin-2: #3f351f;
+}

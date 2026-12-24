@@ -1,3 +1,4 @@
+import { WallThemeButton } from '../../appearance.tsx';
 import { dutch, nlDate } from '../day-language.ts';
 import type { MapWeather } from '../../api.ts';
 import { houseClock } from './header.ts';
@@ -9,6 +10,7 @@ import { HeaderRoomGate, useHeaderRoom } from '../weather/HeaderRoom.tsx';
 import { TimerControl } from '../timer-start/TimerControl.tsx';
 
 export type WallHeaderProps = {
+  themeControl?: boolean;
   now: Date;
   lost: string | null;
   /** The Map block's weather, for the weather place. */
@@ -51,7 +53,7 @@ export function WallHeader(props: WallHeaderProps) {
   return <HeaderRoomGate><WallHeaderRow {...props} /></HeaderRoomGate>;
 }
 
-function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
+function WallHeaderRow({ themeControl, now, lost, weather, places = [] }: WallHeaderProps) {
   const clock = houseClock(now);
   const room = useHeaderRoom();
   const timers = room.timers;
@@ -60,7 +62,7 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
   return (
     <header className="wall-header" data-wall-card="header">
       <div className="wall-word">
-        THE BURROW
+        {themeControl && <WallThemeButton />}THE BURROW
         {lost
           ? <small className="wall-lost" role="alert"><span className="wall-lost-mark" aria-hidden="true">!</span>{lost}</small>
           : <small>{dateUnder ? clock.date : dutch ? 'GEZINSPORTAAL' : 'FAMILY PORTAL'}</small>}

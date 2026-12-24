@@ -1,3 +1,4 @@
+import { ProfileTheme } from '../appearance.tsx';
 import { useEffect, useRef, useState } from 'react';
 import {
   api,
@@ -57,10 +58,12 @@ export function canSeeProfileActivity(
 }
 
 export function Profile({
+  ownPreferences = true,
   me,
   slug,
   go,
 }: {
+  ownPreferences?: boolean;
   me: Person;
   slug: string;
   go: (path: string) => void;
@@ -162,6 +165,7 @@ export function Profile({
       </div>
 
       <div className="fc-profile-stack">
+        {ownPreferences && person.id === me.id && <ProfileTheme id={me.id} />}
         <section className="card fc-profile-card" aria-labelledby="fc-facts">
           <div className="fc-profile-glyph" aria-hidden="true">{person.glyph}</div>
           <h2 id="fc-facts">Their facts</h2>

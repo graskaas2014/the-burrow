@@ -1,3 +1,4 @@
+import { usePaintAppearance } from './appearance.tsx';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -263,6 +264,7 @@ export function App() {
   const [signOutFailed, setSignOutFailed] = useState(false);
 
   const wallPage = path === '/panel' || path.startsWith('/panel/');
+  usePaintAppearance(wallPage ? 'wall' : me ? 'profile.' + (impersonating?.real.id ?? me.id) : 'signed-out');
   usePaintedSeason(wallPage || !seasonHeard ? null : season);
 
   function go(next: string) {
@@ -412,7 +414,7 @@ export function App() {
     path === '/family' ? (
       <Family me={me} go={go} seenAs={!!impersonating} />
     ) : familySlug ? (
-      <Profile me={me} slug={familySlug} go={go} />
+      <Profile ownPreferences={!impersonating} me={me} slug={familySlug} go={go} />
     ) : path === '/owlery' ? (
       <Owlery me={me} />
     ) : path === '/map' ? (

@@ -1,0 +1,74 @@
+:root:is([data-appearance="dark"],[data-appearance="light"]) .app.panel.wall,
+:root:is([data-appearance="dark"],[data-appearance="light"]) .card {
+  background-image: none;
+}
+:root:is([data-appearance="dark"],[data-appearance="light"]) .weave { display: none; }
+:root:is([data-appearance="dark"],[data-appearance="light"]) .wall-view {
+  --display: var(--wall-serif);
+  --body: var(--wall-serif);
+}
+:root:is([data-appearance="dark"],[data-appearance="light"]) .wall-word {
+  background: none;
+  color: var(--on-bg);
+}
+:root[data-appearance="dark"] .light-week .lw-banner {
+  background-image: none;
+  padding-right: 40px;
+}
+.wall-word:has(.wall-theme-choice) {
+  position: relative;
+  padding-left: 116px;
+  font-size: 34px;
+  letter-spacing: .12em;
+}
+.wall-word .wall-theme-choice {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100px;
+  height: 82px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font: bold 21px/1.35 var(--body);
+}
+.appearance p { color: var(--ink-2); font-size: 16px; line-height: 1.4; margin: 0; }
+.appearance-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 18px 0; }
+.appearance-options button {
+  min-width: 0;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: clamp(4px,1vw,12px);
+  text-align: left;
+  cursor: pointer;
+  font: bold 15px/1.6 var(--body);
+  color: var(--ink);
+}
+.appearance-options button[aria-pressed=true] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.appearance-options b { float: right; color: var(--accent); }
+.appearance-options span {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 5px;
+  height: clamp(58px,12vw,110px);
+  padding: 8px;
+  margin-bottom: 6px;
+  background: var(--preview-burrow);
+  border-radius: 9px;
+}
+.appearance-options i {
+  background: var(--preview-parchment);
+  border-radius: 4px;
+  border-top: 10px solid var(--preview-gold);
+}
+[data-preview="dark"] span { background: var(--preview-night); }
+[data-preview="dark"] i { background: var(--preview-slate); border-color: var(--preview-mint); }
+[data-preview="light"] span { background: var(--preview-day); }
+[data-preview="light"] i { background: var(--preview-white); border-color: var(--preview-mint); }

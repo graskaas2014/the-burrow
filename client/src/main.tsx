@@ -9,10 +9,9 @@ import './owlery-canvas.css';
 import './family-shell.css';
 import './burrow-dropdown.css';
 
-// The theme is the server's: `index.html` arrives with the house season stamped
-// on <html data-theme>, and the session or the wall payload repaints it
-// (christmas/season.tsx). Nothing a device stores decides it (Christmas ISC-51).
+import './appearance.css';
 
+// The server supplies the season. Each browser can override its palette.
 const container = document.getElementById('root')!;
 const root = createRoot(container);
 

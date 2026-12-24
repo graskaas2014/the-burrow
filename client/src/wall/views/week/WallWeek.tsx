@@ -1,3 +1,4 @@
+import { WallThemeButton } from '../../../appearance.tsx';
 import { LightWeek } from './LightWeek.tsx';
 import { dutch } from '../../day-language.ts';
 /**
@@ -84,7 +85,7 @@ function Arrow({ way }: { way: 'left' | 'right' }) {
 }
 
 /** Whose week, the week before, this week and the week after, in THE DAY's bar while the Week page shows (ISC-17, ISC-26). */
-export function WallWeekNav({ light, toggleTheme }: { light: boolean; toggleTheme: () => void }) {
+export function WallWeekNav({ light }: { light?: boolean }) {
   const state = useWeekState();
   const people = useWallPeople();
   // The door ticks every 30 s and at each turn of the house day, so this follows the house's week.
@@ -93,10 +94,7 @@ export function WallWeekNav({ light, toggleTheme }: { light: boolean; toggleThem
   const paged = state.offset !== 0;
   return (
     <div className="wall-week-bar" data-week-bar="">
-      <button type="button" className="week-theme" data-light-week={light} aria-pressed={light}
-        aria-label={dutch ? 'Licht weekthema' : 'Light week theme'} onClick={toggleTheme}>
-        {light ? 'Burrow' : dutch ? 'Licht' : 'Light'}
-      </button>
+      <WallThemeButton week />
       {!light && <PeopleRow people={people} chosen={state.person} onChoose={(person) => weekStore.set({ person })} />}
       <nav className="wall-week-nav" aria-label={dutch ? 'Weken' : 'Weeks'}>
         <button type="button" className="wall-week-step" data-week-move="-1" aria-label={dutch ? `Vorige week ${model.prev}` : `The week before: ${model.prev}`} onClick={() => weekStore.set({ offset: state.offset - 1 })}>
